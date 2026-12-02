@@ -6,35 +6,32 @@
 <title>Reasoning Gym</title>
 <style>
 :root{
-  --bg:#f6f5f2; --surface:#ffffff; --ink:#1c1f23; --muted:#646a72; --line:#dfddd7;
+  color-scheme: light;
+  --bg:#eef0f2; --surface:#fbfbfa; --ink:#23272b; --muted:#6b7178; --line:#d9dcdf;
   --accent:#2f6f5e; --accent-ink:#ffffff; --tint:#e3efe9;
-  --num:#8a3b3b; --verb:#8a6a2a; --logi:#4d6470;
-  --good:#2f8a55; --bad:#c0453b; --pipe:#9aa3a8; --flow:#2b87b0; --sym:#2b2f35;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#15171a; --surface:#1e2125; --ink:#e9eaec; --muted:#9aa0a8; --line:#30343a;
-    --accent:#5fb89c; --accent-ink:#0f1a16; --tint:#24372f;
-    --num:#c46a6a; --verb:#c9a35a; --logi:#86a3b2;
-    --good:#56c07f; --bad:#e2675d; --pipe:#5d666d; --flow:#4fb3e0; --sym:#e9eaec;
-  }
+  --num:#b0564f; --verb:#a07a2e; --logi:#4d6470;
+  --good:#2f8a55; --bad:#c0453b; --pipe:#4d6f86; --flow:#2b87b0; --sym:#2b2f35; --blank:#e3e5e8;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
 button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
 .btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 18px;font-weight:600}
 .btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.btn:hover{filter:brightness(1.06)}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
 :focus-visible{outline:3px solid var(--flow);outline-offset:2px}
-kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
 
 /* home */
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 h1{font-size:28px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--muted);margin:4px 0 0;max-width:60ch}
 .opt{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+.hero{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 18px;margin-top:22px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.hero h2{margin:0;font-size:20px}
+.hero p{margin:4px 0 0;color:var(--muted);max-width:62ch}
 .area{margin:28px 0 10px;display:flex;align-items:center;gap:10px;font-weight:600}
 .swatch{width:14px;height:14px;border-radius:3px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
@@ -43,63 +40,99 @@ h1{font-size:28px;margin:0;letter-spacing:-.01em}
 .card p{margin:0}
 .meta{display:flex;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
 .skills{color:var(--muted);font-size:14px}
-.card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+.card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px;flex-wrap:wrap}
+.card .row .btns{flex-wrap:nowrap}
 .best{font-size:13px;color:var(--muted)}
 
-/* play */
-.play-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
-.play-head h2{margin:0;font-size:20px}
-.prog{color:var(--muted);font-size:14px}
-.timebar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:20px}
-.timebar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
-.q{min-height:420px;display:flex;flex-direction:column;align-items:center;gap:16px;position:relative}
+/* play: a portrait game panel with a header (progress, label, seconds) and a footer action */
+#play-view{max-width:480px;margin:0 auto}
+.quit{background:none;border:0;color:var(--muted);font-size:14px;padding:4px 0;margin-bottom:8px}
+.quit:hover{color:var(--ink)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(30,40,50,.08);height:min(800px,calc(100vh - 70px));min-height:600px;display:flex;flex-direction:column;overflow:hidden}
+.timebar{height:3px;background:var(--line);margin:18px 20px 0;border-radius:2px;overflow:hidden}
+.timebar i{display:block;height:100%;background:var(--ink);transform-origin:left;transform:scaleX(1)}
+.play-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 20px 6px}
+.play-head h2{margin:0;font-size:17px;font-weight:600;text-align:center}
+.prog{color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.clock{font-variant-numeric:tabular-nums;font-size:17px;text-align:right}
+.clock.low{color:var(--bad);font-weight:700}
+.q{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;position:relative;padding:12px 20px 20px}
+.foot{flex-shrink:0;border-top:1px solid var(--line);min-height:68px;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;gap:12px}
+.next{background:none;border:0;font-size:17px;font-weight:600;color:var(--ink);padding:10px 4px;display:flex;align-items:center;gap:10px}
+.next::after{content:"\2192";font-size:22px;line-height:1}
+.next:hover:not(:disabled){color:var(--accent)}
 .prompt{margin:0;font-size:18px;text-align:center}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.intro{max-width:600px;align-self:stretch;margin:0 auto}
-.intro h2{margin:0 0 4px}
-.intro .lead{font-size:18px;margin:0 0 8px}
+.intro{align-self:stretch;margin:0}
+.intro h2{margin:0 0 8px;font-size:24px}
+.intro .lead{font-size:17px;margin:0 0 8px}
+.intro .area-tag{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:6px}
 .intro li{margin:4px 0}
-.fb{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--surface);border:2px solid;border-radius:12px;padding:12px 22px;text-align:center;font-weight:700;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:90%;z-index:5}
-.fb small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.intro .box{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:12px 0}
+.intro .box b{display:block;margin-bottom:2px}
+.intro .box ul{margin:4px 0 0;padding-left:20px}
+.fb{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--surface);border:2px solid;border-radius:12px;padding:12px 22px;text-align:center;font-weight:700;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:90%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fb small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
 .fb.ok{border-color:var(--good);color:var(--good)}
 .fb.no{border-color:var(--bad);color:var(--bad)}
+.fb.neutral{border-color:var(--line);color:var(--muted);font-size:16px;font-weight:600}
+.fb .btn{font-size:15px}
 
-/* max window */
-.grid{--cs:min(56px, calc((100vw - 48px) / var(--n) - 5px));display:grid;grid-template-columns:repeat(var(--n),var(--cs));gap:5px}
-.cell{width:var(--cs);height:var(--cs);border:2px solid var(--line);background:var(--surface);border-radius:6px;font-size:clamp(14px,4.5vw,20px);font-weight:600;font-variant-numeric:tabular-nums;padding:0}
-.cell.neg{color:var(--bad)}
-.cell.in{background:var(--tint);border-color:var(--accent)}
+/* net */
+.grid{--cs:min(62px, calc((100vw - 48px) / 5 - 6px));display:grid;grid-template-columns:repeat(5,var(--cs));gap:6px;touch-action:none;user-select:none}
+.cell{position:relative;width:var(--cs);height:var(--cs);border:0;background:var(--blank);border-radius:6px;font-size:clamp(16px,5vw,22px);font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.cell.num{background:var(--num);color:#fff}
+.cell.num.neg{background:var(--ink);color:var(--bg)}
+.cell.in::after{content:"";position:absolute;inset:-3px;border:3px solid var(--accent);border-radius:8px;background:color-mix(in srgb, var(--accent) 22%, transparent);pointer-events:none}
 
-/* exact change */
-.target{font-size:32px;color:var(--accent);margin-left:6px}
-.flash{width:150px;height:150px;border-radius:20px;border:2px solid var(--line);background:var(--surface);font-size:56px;font-weight:700;font-variant-numeric:tabular-nums}
-.flash.got{border-color:var(--good);background:var(--tint)}
-.mini{width:150px;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
-.mini i{display:block;height:100%;background:var(--muted);transform-origin:left}
-.status{margin:0;color:var(--muted)}
+/* falling numbers */
+.racer{display:flex;gap:10px;align-items:stretch}
+.queue{display:flex;flex-direction:column;gap:4px;width:48px}
+.queue span{height:38px;border-radius:6px;background:var(--num);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;transition:opacity .2s}
+.queue span.neg{background:var(--ink);color:var(--bg)}
+.queue span.gone{opacity:.18}
+.queue span.upnext{outline:2px solid var(--accent);outline-offset:2px}
+.arena{--bh:46px;position:relative;width:min(270px,58vw);height:440px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);touch-action:none;user-select:none}
+.arena .lane{position:absolute;top:0;bottom:0;width:1px;background:var(--line);opacity:.6}
+.blk{position:absolute;top:0;width:26%;height:var(--bh);transform:translateX(-50%);border-radius:8px;background:var(--num);color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.blk.neg{background:var(--ink);color:var(--bg)}
+.blk.got{opacity:0;transition:opacity .15s}
+.ship{position:absolute;bottom:8px;width:18%;height:22px;transform:translateX(-50%);border-radius:11px 11px 4px 4px;background:var(--accent)}
+.tgt{color:var(--ink);min-width:52px;height:52px;border-radius:26px;border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;background:var(--surface);padding:0 8px;font-variant-numeric:tabular-nums}
+.tgtcol{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:12px}
+.plan{position:absolute;left:12px;right:12px;top:14px;font-size:14px;color:var(--muted);text-align:center}
+.plan i{display:block;height:3px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden}
+.plan i b{display:block;height:100%;background:var(--accent);transform-origin:left}
+.hold{display:flex;gap:40px}
+.hold .btn{width:64px;height:48px;font-size:20px;touch-action:none}
 
 /* verbal */
-.pair{display:flex;gap:18px;align-items:center;font-size:clamp(24px,6vw,36px);font-weight:700;letter-spacing:.02em;margin:24px 0;flex-wrap:wrap;justify-content:center}
-.pair .dash{color:var(--muted);font-weight:400}
-.analogy{font-size:clamp(18px,4.5vw,24px);text-align:center;margin:24px 0}
-.analogy b{letter-spacing:.03em}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(140px,220px));gap:10px}
-.opts .btn{padding:14px}
+.dirs{display:grid;grid-template-columns:repeat(3,110px);gap:8px;text-align:center;color:var(--muted);font-size:14px;line-height:1.25}
+.dirs b{display:block;font-size:22px;color:var(--ink)}
+.wcard{touch-action:none;user-select:none;cursor:grab;width:min(300px,80vw);border-radius:14px;border:1px solid var(--line);background:var(--surface);box-shadow:0 6px 20px rgba(0,0,0,.08);text-align:center;font-size:clamp(24px,6vw,30px);font-weight:600}
+.wcard div{padding:16px 10px}
+.wcard hr{margin:0 18px;border:0;border-top:2px solid var(--verb)}
+.wcard.snap{transition:transform .2s}
+.analogy{font-size:clamp(20px,5vw,26px);text-align:center;margin:12px 0 4px;max-width:520px}
+.wl-opts{display:flex;flex-direction:column;gap:8px;width:min(360px,90vw)}
+.wl-opts button{padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:18px}
+.wl-opts button.hl{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.boosts{display:flex;gap:10px}
+.boosts .btn{padding:6px 14px}
 
-/* flow link */
-.pipes{--cs:min(64px, calc((100vw - 80px) / var(--n) - 3px));display:grid;grid-template-columns:18px repeat(var(--n),var(--cs)) 18px;gap:3px;align-items:center}
-.tile{width:var(--cs);height:var(--cs);padding:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;color:var(--pipe)}
-.tile.wet{color:var(--flow)}
-.tile svg{width:100%;height:100%;display:block;transition:transform .12s ease}
-.port{height:var(--cs);display:flex;align-items:center}
-.port i{display:block;width:100%;height:calc(var(--cs) * .22);background:var(--pipe)}
-.port.src i{background:var(--flow);border-radius:4px 0 0 4px}
-.port.sink i{border-radius:0 4px 4px 0}
-.port.sink.wet i{background:var(--flow)}
+/* pipes */
+.pgrid{--cs:min(62px, calc((100vw - 48px) / 5 - 4px));display:grid;grid-template-columns:repeat(5,var(--cs));gap:4px;user-select:none}
+.pc{width:var(--cs);height:var(--cs);border-radius:6px;background:var(--blank);border:0;padding:0;color:var(--pipe);position:relative}
+.pc svg{width:100%;height:100%;display:block;pointer-events:none}
+.pc.piece{background:var(--surface);border:1px solid var(--line)}
+.pc.term{background:var(--ink);color:var(--bg)}
+.pc.sel{background:var(--tint);box-shadow:0 0 0 3px var(--accent) inset}
+.pc.cur{outline:3px dashed var(--flow);outline-offset:1px}
+.pc.wet{color:var(--flow)}
 
-/* ring match */
-.ring{width:min(340px,88vw);height:auto;color:var(--sym)}
-.ring .inner,.ring .up{transition:transform .22s ease}
+/* spinner */
+.spin{width:min(360px,90vw);height:auto;color:var(--sym);touch-action:none;user-select:none;cursor:grab}
+.spin .wheel.snap{transition:transform .18s ease}
 .rule{max-width:520px;text-align:center;color:var(--muted);margin:0}
 
 .fb .up-note{color:var(--accent);font-weight:700}
@@ -109,17 +142,21 @@ h1{font-size:28px;margin:0;letter-spacing:-.01em}
 .trail em{align-self:center;margin-left:6px;font-style:normal;color:var(--bad);font-weight:600}
 
 /* results */
-.verdict{width:100%;max-width:600px;border-left:4px solid var(--accent);background:var(--surface);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.verdict{width:100%;border-left:4px solid var(--accent);background:var(--surface);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
 .verdict.plateau{border-left-color:var(--verb)}
 .verdict b{font-size:18px}
 .verdict span{color:var(--muted)}
 .verdict .warn{color:var(--bad)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%;max-width:600px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
-.stat b{display:block;font-size:26px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .stat span{color:var(--muted);font-size:13px}
-table{border-collapse:collapse;width:100%;max-width:600px;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.note{color:var(--muted);font-size:13px;margin:0}
+.stenbar{display:inline-flex;gap:2px;vertical-align:middle}
+.stenbar i{width:9px;height:12px;border-radius:2px;background:var(--line)}
+.stenbar i.on{background:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:5px 6px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:500}
 .ok-t{color:var(--good)} .no-t{color:var(--bad)}
 </style>
@@ -130,31 +167,41 @@ th{color:var(--muted);font-weight:500}
     <div class="top">
       <div>
         <h1>Reasoning Gym</h1>
-        <p class="sub">Short, timed, adaptive drills for game-style cognitive assessments: numerical, verbal and logical reasoning. Each drill gets harder as you answer correctly.</p>
+        <p class="sub">Practice for six-game cognitive assessments (numerical, verbal and logical reasoning). Drill each game adaptively, take any game in its real test format, or run the full assessment.</p>
       </div>
-      <label class="opt"><input type="checkbox" id="relaxed"> Relaxed timing (×2)</label>
+      <label class="opt"><input type="checkbox" id="relaxed"> Relaxed timing (×2, drills only)</label>
     </div>
     <div id="cards"></div>
   </section>
 
   <section id="play-view" hidden>
-    <div class="play-head">
-      <div><h2 id="ph-title"></h2><div class="prog" id="ph-prog"></div></div>
-      <button class="btn ghost" id="quit">Quit</button>
+    <button class="quit" id="quit">&larr; Quit</button>
+    <div class="panel">
+      <div class="timebar"><i id="bar"></i></div>
+      <div class="play-head"><span class="prog" id="ph-prog"></span><h2 id="ph-title"></h2><span class="clock" id="ph-clock"></span></div>
+      <div class="q" id="q"></div>
+      <div class="foot" id="foot"></div>
     </div>
-    <div class="timebar"><i id="bar"></i></div>
-    <div class="q" id="q"></div>
   </section>
 </div>
 
 <script>
 /* ---------- helpers ---------- */
 const $ = (sel, el = document) => el.querySelector(sel);
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+/* Seeded RNG: each question is generated from a seed, so a failed practice question can be
+   retried with exactly the same puzzle. */
+let rand = Math.random;
+function seedRand(a) {
+  rand = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+const rnd = (a, b) => a + Math.floor(rand() * (b - a + 1));
+const pick = arr => arr[Math.floor(rand() * arr.length)];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const mod = (a, n) => ((a % n) + n) % n;
-const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const minus = v => String(v).replace('-', '−');
+const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+const title = w => w[0].toUpperCase() + w.slice(1).toLowerCase();
 
 function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
@@ -177,9 +224,12 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
+/* grid directions with pipe bit masks: N=1 E=2 S=4 W=8 */
+const DIRS = [[-1, 0, 1], [0, 1, 2], [1, 0, 4], [0, -1, 8]];
+const opp = b => (b <= 2 ? b << 2 : b >> 2);
 
-/* ---------- adaptive difficulty ----------
-   Climb-only: a wrong or timed-out answer never lowers the level, it only resets the streak.
+/* ---------- drill mode: climb-only adaptive difficulty ----------
+   A wrong or timed-out answer never lowers the level, it only resets the streak.
    Step up after STEP_UP_STREAK correct in a row at the current level, or early on a fast
    correct answer (under FAST of the time limit) that follows another correct answer. That
    second condition stops a lucky quick guess on a 3-option question from ratcheting the level up.
@@ -220,15 +270,48 @@ function startLevel(id) {
   return hist.length ? Math.max(1, ceilingOf(hist[hist.length - 1]) - 1) : 1;
 }
 
+/* ---------- test mode: the real format ----------
+   Instructions, then practice questions that must be answered correctly (a wrong or timed-out
+   practice question is retried), then the scored questions: a countdown per question and no
+   feedback. Difficulty adapts both ways: after each answer an ability estimate (theta, EAP under
+   a 3-parameter logistic model with a standard normal prior) is updated and the next question is
+   served at the level nearest it. Level L has difficulty L - 3, so levels 1..5 span theta -2..+2.
+   Sten and percentile assume the average test-taker sits at theta 0. They are a guide, not a
+   comparison with any real norm group. */
+const THETA_GRID = Array.from({ length: 81 }, (_, i) => -4 + i * 0.1);
+const SLOPE = 1.4, BOOST_MS = 10000, BOOSTS = 3;
+function estimate(resp, guess) {
+  let post = THETA_GRID.map(t => Math.exp(-t * t / 2));
+  for (const r of resp) {
+    const b = r.lv - 3;
+    post = post.map((w, k) => {
+      const p = guess + (1 - guess) / (1 + Math.exp(-SLOPE * (THETA_GRID[k] - b)));
+      return w * (r.correct ? p : 1 - p);
+    });
+  }
+  const tot = post.reduce((a, w) => a + w, 0);
+  const theta = post.reduce((a, w, k) => a + w * THETA_GRID[k], 0) / tot;
+  const se = Math.sqrt(post.reduce((a, w, k) => a + w * (THETA_GRID[k] - theta) ** 2, 0) / tot);
+  return { theta, se };
+}
+const levelFor = theta => clamp(Math.round(theta + 3), 1, MAX_LEVEL);
+const stenOf = theta => clamp(Math.floor(2 * theta + 6), 1, 10);
+function pctOf(theta) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(theta)), d = 0.3989423 * Math.exp(-theta * theta / 2);
+  const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return clamp(Math.round((theta > 0 ? 1 - p : p) * 100), 1, 99);
+}
+
 /* ---------- word banks (word1|word2|S=synonym A=antonym N=neither|tier) ---------- */
 const LINKS = `happy|joyful|S|1 big|large|S|1 begin|start|S|1 quick|fast|S|1 smart|clever|S|1 quiet|silent|S|1
-brave|courageous|S|1 gift|present|S|1 tired|weary|S|1 hot|cold|A|1 early|late|A|1 open|close|A|1 win|lose|A|1
-rich|poor|A|1 shout|whisper|A|1 buy|sell|A|1 empty|full|A|1 sharp|blunt|A|1 chair|river|N|1 apple|cloud|N|1
+brave|courageous|S|1 gift|present|S|1 tired|weary|S|1 old|aged|S|1 hot|cold|A|1 early|late|A|1 open|close|A|1 win|lose|A|1
+rich|poor|A|1 shout|whisper|A|1 buy|sell|A|1 empty|full|A|1 sharp|blunt|A|1 high|low|A|1 chair|river|N|1 apple|cloud|N|1
 teacher|school|N|1 pencil|paper|N|1 dog|kennel|N|1
 abundant|plentiful|S|2 conceal|hide|S|2 frugal|thrifty|S|2 candid|frank|S|2 diligent|industrious|S|2 ponder|consider|S|2
 fragile|delicate|S|2 mend|repair|S|2 lucid|clear|S|2 scarce|plentiful|A|2 conceal|reveal|A|2 frugal|lavish|A|2
 hostile|friendly|A|2 ancient|modern|A|2 verbose|concise|A|2 timid|bold|A|2 harmony|discord|A|2 reluctant|eager|A|2
 expand|contract|A|2 ladder|height|N|2 anchor|harbour|N|2 compose|symphony|N|2 vivid|loud|N|2 novel|library|N|2
+strong|powerful|S|2 knowledge|ignorance|A|2
 obdurate|stubborn|S|3 laconic|terse|S|3 ephemeral|transient|S|3 pernicious|harmful|S|3 venerate|revere|S|3
 prosaic|mundane|S|3 esoteric|obscure|S|3 capricious|fickle|S|3 insipid|bland|S|3 intrepid|fearless|S|3
 inflammable|flammable|S|3 pusillanimous|cowardly|S|3 ephemeral|enduring|A|3 magnanimous|petty|A|3
@@ -237,350 +320,494 @@ mitigate|aggravate|A|3 ardent|apathetic|A|3 prolific|barren|A|3 enervate|energis
 mercurial|metallic|N|3 noisome|noisy|N|3 nefarious|numerous|N|3 lethargic|gallery|N|3`
   .trim().split(/\s+/).map(x => { const [a, b, t, tier] = x.split('|'); return { a, b, t, tier: +tier }; });
 
-/* a|b|c|answer|distractor,distractor,distractor|tier */
-const ANALOGIES = `HOT|COLD|UP|DOWN|HIGH,ABOVE,SKY|1
-BIRD|NEST|BEE|HIVE|HONEY,FLOWER,WING|1
-PEN|WRITE|KNIFE|CUT|FORK,SHARP,KITCHEN|1
-PUPPY|DOG|KITTEN|CAT|MOUSE,YOUNG,PET|1
-FOOT|SHOE|HAND|GLOVE|FINGER,ARM,RING|1
-DAY|NIGHT|SUMMER|WINTER|SPRING,SUN,HOLIDAY|1
-FISH|SWIM|BIRD|FLY|FEATHER,NEST,SING|1
-EYE|SEE|EAR|HEAR|SOUND,NOSE,LOUD|1
-LIBRARY|BOOKS|GARAGE|CARS|ROAD,DOOR,HOUSE|1
-ONE|FIRST|THREE|THIRD|TRIPLE,THREES,FOURTH|1
-WATER|THIRST|FOOD|HUNGER|EAT,PLATE,COOK|1
-AUTHOR|NOVEL|COMPOSER|SYMPHONY|PIANO,CONDUCTOR,AUDIENCE|2
-THERMOMETER|TEMPERATURE|SCALE|WEIGHT|FISH,HEIGHT,KITCHEN|2
-DROUGHT|RAIN|FAMINE|FOOD|HUNGER,DESERT,WATER|2
-SCULPTOR|CHISEL|PAINTER|BRUSH|CANVAS,GALLERY,COLOUR|2
-CATERPILLAR|BUTTERFLY|TADPOLE|FROG|POND,FISH,EGG|2
-WHISPER|SHOUT|TRICKLE|GUSH|DRIP,STREAM,WET|2
-ARCHIPELAGO|ISLAND|CONSTELLATION|STAR|SKY,GALAXY,PLANET|2
-PILOT|AIRCRAFT|CAPTAIN|SHIP|CREW,PORT,SEA|2
-COWARDICE|BRAVERY|HASTE|PATIENCE|SPEED,RUSH,LATENESS|2
-GRAM|MASS|LITRE|VOLUME|WATER,LENGTH,BOTTLE|2
-CHAPTER|BOOK|ACT|PLAY|SCENE,ACTOR,STAGE|2
-LACONIC|WORDS|FRUGAL|MONEY|TIME,WEALTH,SAVINGS|3
-ENERVATE|ENERGY|DEMORALISE|MORALE|ETHICS,STRENGTH,VIRTUE|3
-INCORRIGIBLE|REFORM|INDELIBLE|ERASE|INK,WRITE,MARK|3
-PRODIGAL|SPEND|GARRULOUS|TALK|LISTEN,SAVE,SILENCE|3
-APIARY|BEES|AVIARY|BIRDS|APES,PLANES,FISH|3
-OSSIFY|BONE|PETRIFY|STONE|FEAR,WOOD,FOSSIL|3
-MYOPIC|FORESIGHT|CALLOUS|SYMPATHY|SKIN,HARDNESS,CRUELTY|3
-CARTOGRAPHER|MAPS|LEXICOGRAPHER|DICTIONARIES|LAWS,LETTERS,PHOTOGRAPHS|3
-BANAL|ORIGINALITY|INSIPID|FLAVOUR|SALT,MEAL,BLANDNESS|3
-FLOE|ICE|DUNE|SAND|DESERT,WIND,HILL|3
-DIRGE|MOURNING|ANTHEM|PATRIOTISM|SONG,FLAG,VICTORY|3`
+/* a|b|c|answer|four distractors|tier */
+const ANALOGIES = `HOT|COLD|UP|DOWN|HIGH,ABOVE,SKY,LIFT|1
+BIRD|NEST|BEE|HIVE|HONEY,FLOWER,WING,STING|1
+PEN|WRITE|KNIFE|CUT|FORK,SHARP,KITCHEN,BLADE|1
+PUPPY|DOG|KITTEN|CAT|MOUSE,YOUNG,PET,LITTER|1
+FOOT|SHOE|HAND|GLOVE|FINGER,ARM,RING,WRIST|1
+DAY|NIGHT|SUMMER|WINTER|SPRING,SUN,HOLIDAY,AUTUMN|1
+FISH|SWIM|BIRD|FLY|FEATHER,NEST,SING,SKY|1
+EYE|SEE|EAR|HEAR|SOUND,NOSE,LOUD,MUSIC|1
+LIBRARY|BOOKS|GARAGE|CARS|ROAD,DOOR,HOUSE,DRIVER|1
+ONE|FIRST|THREE|THIRD|TRIPLE,THREES,FOURTH,SECOND|1
+WATER|THIRST|FOOD|HUNGER|EAT,PLATE,COOK,DRINK|1
+COW|MILK|HEN|EGG|FARM,FEATHER,CORN,BARN|1
+BAKER|BREAD|BUTCHER|MEAT|KNIFE,SHOP,APRON,FARMER|1
+BIG|SMALL|FAST|SLOW|QUICK,RACE,SPEED,RUN|1
+DOCTOR|HOSPITAL|TEACHER|SCHOOL|LESSON,PUPIL,BOOK,DESK|1
+WHEEL|CAR|WING|PLANE|PILOT,AIRPORT,FLY,CLOUD|1
+AUTHOR|NOVEL|COMPOSER|SYMPHONY|PIANO,CONDUCTOR,AUDIENCE,CONCERT|2
+THERMOMETER|TEMPERATURE|SCALE|WEIGHT|FISH,HEIGHT,KITCHEN,BALANCE|2
+DROUGHT|RAIN|FAMINE|FOOD|HUNGER,DESERT,WATER,DISEASE|2
+SCULPTOR|CHISEL|PAINTER|BRUSH|CANVAS,GALLERY,COLOUR,PORTRAIT|2
+CATERPILLAR|BUTTERFLY|TADPOLE|FROG|POND,FISH,EGG,SPAWN|2
+WHISPER|SHOUT|TRICKLE|GUSH|DRIP,STREAM,WET,FLOW|2
+ARCHIPELAGO|ISLAND|CONSTELLATION|STAR|SKY,GALAXY,PLANET,ORBIT|2
+PILOT|AIRCRAFT|CAPTAIN|SHIP|CREW,PORT,SEA,ANCHOR|2
+COWARDICE|BRAVERY|HASTE|PATIENCE|SPEED,RUSH,LATENESS,HURRY|2
+GRAM|MASS|LITRE|VOLUME|WATER,LENGTH,BOTTLE,METRE|2
+CHAPTER|BOOK|ACT|PLAY|SCENE,ACTOR,STAGE,CURTAIN|2
+FLOCK|SHEEP|SCHOOL|FISH|BOOKS,TEACHER,CLASS,WATER|2
+SEED|TREE|EGG|BIRD|NEST,SHELL,YOLK,FEATHER|2
+INCH|FOOT|MINUTE|HOUR|SECOND,CLOCK,TIME,WATCH|2
+OAR|ROWING|PEDAL|CYCLING|WHEEL,BIKE,FOOT,RACE|2
+NOVICE|EXPERT|APPRENTICE|MASTER|STUDENT,TRADE,BEGINNER,TOOL|2
+TIP|ADVISE|REMEMBER|RECALL|FORGET,ENVISAGE,IMAGINE,YEARN|2
+LACONIC|WORDS|FRUGAL|MONEY|TIME,WEALTH,SAVINGS,PRICE|3
+ENERVATE|ENERGY|DEMORALISE|MORALE|ETHICS,STRENGTH,VIRTUE,LAW|3
+INCORRIGIBLE|REFORM|INDELIBLE|ERASE|INK,WRITE,MARK,STAIN|3
+PRODIGAL|SPEND|GARRULOUS|TALK|LISTEN,SAVE,SILENCE,WRITE|3
+APIARY|BEES|AVIARY|BIRDS|APES,PLANES,FISH,INSECTS|3
+OSSIFY|BONE|PETRIFY|STONE|FEAR,WOOD,FOSSIL,METAL|3
+MYOPIC|FORESIGHT|CALLOUS|SYMPATHY|SKIN,HARDNESS,CRUELTY,PAIN|3
+CARTOGRAPHER|MAPS|LEXICOGRAPHER|DICTIONARIES|LAWS,LETTERS,PHOTOGRAPHS,SPEECHES|3
+BANAL|ORIGINALITY|INSIPID|FLAVOUR|SALT,MEAL,BLANDNESS,COLOUR|3
+FLOE|ICE|DUNE|SAND|DESERT,WIND,HILL,CAMEL|3
+DIRGE|MOURNING|ANTHEM|PATRIOTISM|SONG,FLAG,VICTORY,CHOIR|3
+ASCETIC|LUXURY|RECLUSE|COMPANY|SOLITUDE,MONK,HERMIT,WEALTH|3
+PHILATELIST|STAMPS|NUMISMATIST|COINS|NUMBERS,BOOKS,MAPS,BANKS|3
+EPHEMERAL|PERMANENCE|NAIVE|EXPERIENCE|INNOCENCE,YOUTH,TRUST,CHILD|3
+INSOMNIA|SLEEP|AMNESIA|MEMORY|DREAM,FORGET,HOSPITAL,MIND|3`
   .trim().split('\n').map(l => { const [a, b, c, ans, ds, tier] = l.split('|'); return { a, b, c, ans, ds: ds.split(','), tier: +tier }; });
 
+/* Same item again on a practice retry (ctx.memo survives retries); otherwise a fresh one. */
 function drawItem(bank, ctx) {
+  if (ctx.memo.item) return ctx.memo.item;
   const tier = ctx.level <= 2 ? 1 : ctx.level === 3 ? 2 : 3;
   const fresh = bank.filter(x => !ctx.used.has(x));
   const pool = fresh.filter(x => x.tier === tier);
   const it = pick(pool.length ? pool : fresh.length ? fresh : bank);
   ctx.used.add(it);
-  return it;
+  return (ctx.memo.item = it);
 }
 
-/* ---------- drills ---------- */
-const windowDrill = {
-  id: 'window', area: 'num', name: 'Max Window', count: 12, timeNote: '20–28 s each',
-  desc: 'Move the frame over the block of numbers with the highest total.',
+/* ---------- games ----------
+   Each game: count/limit drive drill mode; test holds the real format
+   (scored questions, approximate minutes, seconds per question, guessing rate, practice questions). */
+
+/* A net is k cells inside a box of at most 3x3. Cells needn't touch: real nets include
+   diagonals and split shapes. Every row and column of the box is used. */
+function netShape(k) {
+  for (;;) {
+    const hh = rnd(1, 3), ww = rnd(1, 3);
+    if (hh * ww < k) continue;
+    const cells = shuffle([...Array(hh * ww).keys()]).slice(0, k).map(i => [Math.floor(i / ww), i % ww]);
+    if (new Set(cells.map(c => c[0])).size === hh && new Set(cells.map(c => c[1])).size === ww) return cells;
+  }
+}
+
+const netGame = {
+  id: 'window', area: 'num', name: 'Max Net', count: 12, timeNote: '20–28 s each',
+  test: { count: 12, gameMin: 4, itemSec: 20, guess: 0.02, examples: 3 },
+  desc: 'Move the net over the grid so it covers the highest possible sum.',
   skills: 'Mental addition, visual scanning, working memory',
-  howto: ['A grid of numbers appears with a highlighted frame.',
-    'Click a cell, or use the arrow keys, to move the frame. It anchors at the cell you click and stays inside the grid.',
-    'Press Submit (or Enter) when the frame covers the highest possible total. Ties count as correct.',
-    'From level 4 the frame is 3×3 and negative numbers appear.'],
+  howto: ['A 5×5 grid with a few numbers on it. Empty squares count as zero.',
+    'The net changes shape every question. Its squares don\'t have to touch (diagonals and split shapes are common). It can be moved but never rotated or resized.',
+    'Everything inside the net is added up. Negative numbers (dark squares) subtract, but you may still need one to reach the highest sum.',
+    'Only the highest possible sum counts as correct. Drag the net or use the arrow keys, then Submit (or Enter).'],
   limit: lv => [0, 20, 22, 24, 26, 28][lv],
   render(q, ctx) {
-    const lv = ctx.level, n = [0, 4, 5, 5, 6, 6][lv];
-    const [fh, fw] = [[0, 0], [2, 2], [2, 2], [2, 3], [3, 3], [3, 3]][lv];
-    const lo = lv >= 4 ? -9 : 1;
-    const g = Array.from({ length: n }, () => Array.from({ length: n }, () => rnd(lo, 9)));
-    const sumAt = (r, c) => { let t = 0; for (let i = 0; i < fh; i++) for (let j = 0; j < fw; j++) t += g[r + i][c + j]; return t; };
+    const lv = ctx.level, n = 5;
+    const k = [0, 3, 3, 4, 4, 5][lv], nums = [0, 5, 6, 7, 8, 9][lv], negs = [0, 0, 0, 1, 2, 3][lv];
+    const shape = netShape(k);
+    const sh = Math.max(...shape.map(x => x[0])) + 1, sw = Math.max(...shape.map(x => x[1])) + 1;
+    const g = Array.from({ length: n }, () => Array(n).fill(null));
+    shuffle([...Array(n * n).keys()]).slice(0, nums).forEach((i, j) => { g[Math.floor(i / n)][i % n] = j < negs ? -rnd(1, 9) : rnd(1, 9); });
+    const sumAt = p => shape.reduce((t, [r, c]) => t + (g[p.r + r][p.c + c] ?? 0), 0);
     let best = -Infinity;
-    for (let r = 0; r <= n - fh; r++) for (let c = 0; c <= n - fw; c++) best = Math.max(best, sumAt(r, c));
-    let pos = { r: rnd(0, n - fh), c: rnd(0, n - fw) };
+    for (let r = 0; r <= n - sh; r++) for (let c = 0; c <= n - sw; c++) best = Math.max(best, sumAt({ r, c }));
+    let pos = { r: rnd(0, n - sh), c: rnd(0, n - sw) }, grab = null;
+    const inNet = (r, c) => shape.some(([a, b]) => pos.r + a === r && pos.c + b === c);
+    const place = (r, c) => { pos = { r: clamp(r, 0, n - sh), c: clamp(c, 0, n - sw) }; paint(); };
+    const cellAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.cell');
     const cells = [];
-    const grid = h('div', { class: 'grid', style: `--n:${n}` });
+    const grid = h('div', {
+      class: 'grid',
+      onpointerdown: e => {
+        const el = e.target.closest('.cell'); if (!el) return;
+        const r = +el.dataset.r, c = +el.dataset.c;
+        if (!inNet(r, c)) place(r - Math.floor((sh - 1) / 2), c - Math.floor((sw - 1) / 2));
+        grab = [r - pos.r, c - pos.c];
+        grid.setPointerCapture(e.pointerId); e.preventDefault();
+      },
+      onpointermove: e => { if (!grab) return; const el = cellAt(e); if (el) place(+el.dataset.r - grab[0], +el.dataset.c - grab[1]); },
+      onpointerup: () => { grab = null; }, onpointercancel: () => { grab = null; },
+    });
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const b = h('button', { class: 'cell' + (g[r][c] < 0 ? ' neg' : ''), onclick: () => { pos = { r: Math.min(r, n - fh), c: Math.min(c, n - fw) }; paint(); } },
-        String(g[r][c]).replace('-', '−'));
+      const v = g[r][c];
+      const b = h('button', { class: 'cell' + (v == null ? '' : v < 0 ? ' num neg' : ' num'), 'data-r': r, 'data-c': c, tabindex: -1 }, v == null ? '' : minus(v));
       cells.push(b); grid.append(b);
     }
-    const paint = () => cells.forEach((b, k) => {
-      const r = Math.floor(k / n), c = k % n;
-      b.classList.toggle('in', r >= pos.r && r < pos.r + fh && c >= pos.c && c < pos.c + fw);
-    });
-    const submit = () => { const got = sumAt(pos.r, pos.c); ctx.answer(got === best, got === best ? `Total ${best}` : `Your frame: ${got} · best: ${best}`); };
-    q.append(h('p', { class: 'prompt' }, `Find the ${fh}×${fw} block with the highest total`), grid,
-      h('button', { class: 'btn', onclick: submit }, 'Submit'));
+    const paint = () => cells.forEach((b, i) => b.classList.toggle('in', inNet(Math.floor(i / n), i % n)));
+    const submit = () => { const got = sumAt(pos); ctx.answer(got === best, got === best ? `Sum ${minus(best)}` : `Your net: ${minus(got)} · highest: ${minus(best)}`); };
+    q.append(h('p', { class: 'prompt' }, 'Move the net to cover the highest possible sum'), grid);
+    ctx.foot(h('button', { class: 'next', onclick: submit }, 'Submit'));
     paint();
     ctx.onKey(e => {
       const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
-      if (mv) { pos = { r: clamp(pos.r + mv[0], 0, n - fh), c: clamp(pos.c + mv[1], 0, n - fw) }; paint(); return true; }
+      if (mv) { place(pos.r + mv[0], pos.c + mv[1]); return true; }
       if (e.key === 'Enter') { submit(); return true; }
     });
   },
 };
 
-const changeDrill = {
-  id: 'change', area: 'num', name: 'Exact Change', count: 12, timeNote: '~15 s each',
-  desc: 'Numbers flash up one at a time. Collect only the ones that add up exactly to the target.',
-  skills: 'Running totals, processing speed, memory span',
-  howto: ['A target number is shown at the top.',
-    'Numbers appear one by one, each for a moment. Press Space (or click the number) to collect the one on screen.',
-    'The numbers you collect must add up to exactly the target. Press Enter (or Finish) once you have it, or let the sequence run out.',
-    'From level 3 your running total is hidden, so keep it in your head.'],
+/* Falling numbers: the whole sequence is shown in a queue, there is a 5 s planning countdown,
+   then the numbers fall one at a time in one of three lanes. You steer a catcher left and right;
+   a number is collected when it hits the catcher. The round ends when every number has fallen. */
+const racerGame = {
+  id: 'change', area: 'num', name: 'Falling Sum', count: 12, timeNote: '~15 s each',
+  test: { count: 12, gameMin: 6, itemSec: 14, guess: 0.05, examples: 3 },
+  desc: 'Steer the catcher to collect only the falling numbers that add up to the target.',
+  skills: 'Planning, running totals, processing speed',
+  howto: ['The target is in the circle. The queue on the left shows every number that will fall, in order (top first).',
+    'You get 5 seconds to plan which numbers to collect before the first one falls. There may be more than one way to reach the target.',
+    'Hold ← or → (or the on-screen buttons) to move the catcher. A number is collected when it hits the catcher, so dodge the ones you don\'t need.',
+    'Everything you collect is added up, including negative numbers (dark blocks). The round ends once all numbers have fallen.'],
   limit: () => 0,
   render(q, ctx) {
     const lv = ctx.level;
-    const k = [0, 2, 2, 3, 3, 4][lv], len = [0, 7, 8, 9, 10, 11][lv];
-    const dur = [0, 2.0, 1.8, 1.6, 1.4, 1.2][lv] * ctx.scale * 1000;
-    const max = lv >= 3 ? 15 : 9, showTotal = lv <= 2;
-    const parts = Array.from({ length: k }, () => rnd(1, max));
-    const target = parts.reduce((a, b) => a + b, 0);
-    const seq = shuffle([...parts, ...Array.from({ length: len - k }, () => rnd(1, max))]);
-    let idx = -1, total = 0, tid = null;
-    const taken = [], takenIdx = new Set();
-    const card = h('button', { class: 'flash', onclick: () => collect() });
-    const fill = h('i'), bar = h('div', { class: 'mini' }, fill);
-    const status = h('p', { class: 'status' });
-    const upd = () => { status.textContent = `Collected ${taken.length}` + (showTotal ? ` · total ${total}` : ' · total hidden'); };
-    function step() {
-      idx++;
-      if (idx >= seq.length) return finish();
-      card.textContent = seq[idx]; card.classList.remove('got');
-      fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)'; void fill.offsetWidth;
-      fill.style.transition = `transform ${dur}ms linear`; fill.style.transform = 'scaleX(0)';
-      tid = setTimeout(step, dur);
-    }
-    function collect() {
-      if (idx < 0 || idx >= seq.length || takenIdx.has(idx)) return;
-      takenIdx.add(idx); taken.push(seq[idx]); total += seq[idx]; card.classList.add('got'); upd();
+    const len = [0, 6, 7, 8, 9, 10][lv], k = [0, 2, 2, 3, 3, 4][lv], negP = [0, 0, 0.15, 0.25, 0.3, 0.35][lv];
+    const plan = 5000 * ctx.scale, gap = [0, 1.25, 1.15, 1.05, 0.95, 0.9][lv] * ctx.scale * 1000, fall = [0, 2.5, 2.3, 2.1, 1.9, 1.8][lv] * ctx.scale * 1000;
+    let seq, target;
+    do {
+      seq = Array.from({ length: len }, () => rand() < negP ? -rnd(1, 9) : rnd(1, 9));
+      target = shuffle([...seq.keys()]).slice(0, k).reduce((a, i) => a + seq[i], 0);
+    } while (target === 0);
+    const lanes = seq.map(() => rnd(0, 2)), laneX = l => (l * 2 + 1) / 6;
+    const queue = h('div', { class: 'queue' }, seq.map(v => h('span', { class: v < 0 ? 'neg' : '' }, minus(v))));
+    const planBar = h('b'), planTxt = h('span');
+    const planEl = h('div', { class: 'plan' }, planTxt, h('i', {}, planBar));
+    const ship = h('div', { class: 'ship' });
+    const blocks = seq.map(v => h('div', { class: 'blk' + (v < 0 ? ' neg' : '') }, minus(v)));
+    blocks.forEach(b => { b.hidden = true; });
+    const arena = h('div', { class: 'arena' }, h('div', { class: 'lane', style: 'left:33.333%' }), h('div', { class: 'lane', style: 'left:66.666%' }),
+      planEl, blocks, ship);
+    const SHIP_W = 0.18, BLK_W = 0.26, SPEED = 1.9; // widths per second
+    let sx = 0.5, dir = 0, raf = 0, last = 0, ended = false;
+    const state = seq.map(() => 'wait'); // wait | fall | got | miss
+    const taken = [];
+    function frame(now) {
+      const t = now - t0, dt = last ? (now - last) / 1000 : 0; last = now;
+      sx = clamp(sx + dir * SPEED * dt, SHIP_W / 2, 1 - SHIP_W / 2);
+      ship.style.left = `${sx * 100}%`;
+      const H = arena.clientHeight, bh = blocks[0].offsetHeight || 46, shipTop = H - 8 - 22;
+      if (t < plan) {
+        planTxt.textContent = `First number falls in ${Math.ceil((plan - t) / 1000)}`;
+        planBar.style.transform = `scaleX(${1 - t / plan})`;
+      } else planEl.hidden = true;
+      let done = true;
+      seq.forEach((v, i) => {
+        const p = (t - plan - i * gap) / fall;
+        if (state[i] === 'wait') { if (p < 0) { done = false; return; } state[i] = 'fall'; queue.children[i].classList.add('gone'); blocks[i].hidden = false; blocks[i].style.left = `${laneX(lanes[i]) * 100}%`; }
+        if (state[i] !== 'fall') return;
+        const y = p * (H - bh);
+        blocks[i].style.transform = `translate(-50%, ${y}px)`;
+        if (y + bh >= shipTop) {
+          if (Math.abs(laneX(lanes[i]) - sx) < (SHIP_W + BLK_W) / 2 * 0.92) { state[i] = 'got'; taken.push(v); blocks[i].classList.add('got'); }
+          else if (y >= H) { state[i] = 'miss'; blocks[i].hidden = true; }
+          else { done = false; return; }
+          return;
+        }
+        done = false;
+      });
+      [...queue.children].forEach((el, i) => el.classList.toggle('upnext', state[i] === 'wait' && (i === 0 || state[i - 1] !== 'wait')));
+      if (done) return finish();
+      raf = requestAnimationFrame(frame);
     }
     function finish() {
-      clearTimeout(tid);
-      const ok = total === target;
-      ctx.answer(ok, ok ? `${taken.join(' + ')} = ${target}` : `You collected ${taken.join(' + ') || 'nothing'} = ${total}; target ${target}`);
+      if (ended) return; ended = true;
+      cancelAnimationFrame(raf);
+      const total = taken.reduce((a, b) => a + b, 0), ok = total === target;
+      ctx.answer(ok, ok ? `${taken.map(minus).join(' + ')} = ${minus(target)}` : `You collected ${taken.map(minus).join(' + ') || 'nothing'} = ${minus(total)}; target ${minus(target)}`);
     }
-    ctx.onCleanup(() => clearTimeout(tid));
-    q.append(h('p', { class: 'prompt' }, 'Target', h('strong', { class: 'target' }, target)), card, bar, status,
-      h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: collect }, 'Collect (Space)'), h('button', { class: 'btn ghost', onclick: finish }, 'Finish (Enter)')));
-    upd(); step();
+    const holdBtn = (d, label) => h('button', {
+      class: 'btn ghost', 'aria-label': d < 0 ? 'Move left' : 'Move right',
+      onpointerdown: e => { e.preventDefault(); dir = d; }, onpointerup: () => { if (dir === d) dir = 0; },
+      onpointerleave: () => { if (dir === d) dir = 0; }, onpointercancel: () => { if (dir === d) dir = 0; },
+    }, label);
+    ctx.onCleanup(() => cancelAnimationFrame(raf));
+    q.append(h('div', { class: 'racer' }, queue, arena, h('div', { class: 'tgtcol' }, h('div', { class: 'tgt' }, minus(target)), 'Target')), h('div', { class: 'hold' }, holdBtn(-1, '◀'), holdBtn(1, '▶')));
+    const t0 = performance.now(); raf = requestAnimationFrame(frame);
     ctx.onKey(e => {
-      if (e.key === ' ') { collect(); return true; }
-      if (e.key === 'Enter') { finish(); return true; }
+      if (e.key === 'ArrowLeft') { dir = -1; return true; }
+      if (e.key === 'ArrowRight') { dir = 1; return true; }
     });
-    return { limitMs: seq.length * dur + 1000 };
+    ctx.onKeyUp(e => { if ((e.key === 'ArrowLeft' && dir < 0) || (e.key === 'ArrowRight' && dir > 0)) dir = 0; });
+    return { limitMs: plan + (len - 1) * gap + fall + 1200 };
   },
 };
 
-const linksDrill = {
+const linksGame = {
   id: 'links', area: 'verb', name: 'Word Links', count: 15, timeNote: '6–10 s each',
-  desc: 'Decide whether two words are synonyms, antonyms, or neither.',
+  test: { count: 15, gameMin: 6, itemSec: 6, guess: 1 / 3, examples: 4 },
+  desc: 'Decide whether two words mean almost the same, almost the opposite, or neither.',
   skills: 'Vocabulary, fast verbal judgement',
-  howto: ['A pair of words appears.',
-    'Choose Synonym (← or 1), Neither (↓ or 2) or Antonym (→ or 3).',
+  howto: ['A card shows two words.',
+    'Almost the same meaning: swipe or drag the card right (→).',
+    'Almost the opposite: swipe left (←).',
+    'Any other relationship: swipe down (↓).',
     'Watch for look-alike traps at higher levels: words that look related but aren\'t.'],
   limit: lv => [0, 10, 9, 8, 7, 6][lv],
   render(q, ctx) {
     const it = drawItem(LINKS, ctx);
-    const names = { S: 'synonyms', A: 'antonyms', N: 'neither' };
-    const choose = c => ctx.answer(c === it.t, `${it.a} / ${it.b}: ${names[it.t]}`);
-    q.append(h('p', { class: 'prompt' }, 'How are these words related?'),
-      h('div', { class: 'pair' }, h('span', {}, it.a), h('span', { class: 'dash' }, '·'), h('span', {}, it.b)),
-      h('div', { class: 'btns' },
-        h('button', { class: 'btn ghost', onclick: () => choose('S') }, '← Synonym'),
-        h('button', { class: 'btn ghost', onclick: () => choose('N') }, '↓ Neither'),
-        h('button', { class: 'btn ghost', onclick: () => choose('A') }, 'Antonym →')));
+    const names = { S: 'almost the same', A: 'almost opposite', N: 'other' };
+    let done = false;
+    const choose = c => {
+      if (done) return; done = true;
+      card.classList.add('snap');
+      card.style.transform = { S: 'translateX(140%) rotate(12deg)', A: 'translateX(-140%) rotate(-12deg)', N: 'translateY(120%)' }[c];
+      ctx.answer(c === it.t, `${it.a} / ${it.b}: ${names[it.t]}`);
+    };
+    let start = null;
+    const card = h('div', {
+      class: 'wcard',
+      onpointerdown: e => { if (done) return; start = [e.clientX, e.clientY]; card.classList.remove('snap'); card.setPointerCapture(e.pointerId); },
+      onpointermove: e => { if (!start) return; const dx = e.clientX - start[0], dy = Math.max(0, e.clientY - start[1]); card.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx / 20}deg)`; },
+      onpointerup: e => {
+        if (!start) return;
+        const dx = e.clientX - start[0], dy = e.clientY - start[1]; start = null;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > dy) choose(dx > 0 ? 'S' : 'A');
+        else if (dy > 70) choose('N');
+        else { card.classList.add('snap'); card.style.transform = ''; }
+      },
+    }, h('div', {}, title(it.a)), h('hr'), h('div', {}, title(it.b)));
+    q.append(h('div', { class: 'dirs' },
+      h('div', {}, h('b', {}, '←'), 'Almost opposite'), h('div', {}, h('b', {}, '↓'), 'Other'), h('div', {}, h('b', {}, '→'), 'Almost the same')),
+    card,
+    h('div', { class: 'btns' },
+      h('button', { class: 'btn ghost', onclick: () => choose('A') }, '← Opposite'),
+      h('button', { class: 'btn ghost', onclick: () => choose('N') }, '↓ Other'),
+      h('button', { class: 'btn ghost', onclick: () => choose('S') }, 'Same →')));
     ctx.onKey(e => {
-      const m = { ArrowLeft: 'S', ArrowDown: 'N', ArrowRight: 'A', 1: 'S', 2: 'N', 3: 'A' }[e.key];
+      const m = { ArrowLeft: 'A', ArrowDown: 'N', ArrowRight: 'S' }[e.key];
       if (m) { choose(m); return true; }
     });
   },
 };
 
-const analogyDrill = {
+const analogyGame = {
   id: 'analogy', area: 'verb', name: 'Analogies', count: 15, timeNote: '11–15 s each',
-  desc: 'Pick the word that completes the comparison.',
+  test: { count: 15, gameMin: 6, itemSec: 15, guess: 0.2, examples: 3 },
+  desc: 'Select the word that best completes the logical comparison.',
   skills: 'Verbal reasoning, spotting relationships, vocabulary',
-  howto: ['You\'ll see "A is to B as C is to ___".',
-    'Work out how A relates to B, then apply the same relationship to C.',
-    'Click an option or press 1–4.'],
+  howto: ['You\'ll see "A is to B as C is to …" with five options.',
+    'First identify how the first pair is related (for example, opposites). Then pick the word that relates to C in the same way.',
+    'Click an option, or use ↑ ↓ to highlight one and Enter to choose (1–5 also work).',
+    `You can add ${BOOST_MS / 1000} seconds to the timer up to ${BOOSTS} times across the whole test (the +${BOOST_MS / 1000}s buttons or the space bar). Save them for hard questions.`],
   limit: lv => [0, 15, 14, 13, 12, 11][lv],
   render(q, ctx) {
     const it = drawItem(ANALOGIES, ctx);
-    const opts = shuffle([it.ans, ...it.ds]);
-    const choose = w => ctx.answer(w === it.ans, `${it.a} : ${it.b} = ${it.c} : ${it.ans}`);
-    q.append(h('p', { class: 'analogy' }, h('b', {}, it.a), ' is to ', h('b', {}, it.b), ' as ', h('b', {}, it.c), ' is to ____'),
-      h('div', { class: 'opts' }, opts.map((w, i) => h('button', { class: 'btn ghost', onclick: () => choose(w) }, `${i + 1}  ${w}`))));
-    ctx.onKey(e => { const i = +e.key - 1; if (i >= 0 && i < 4) { choose(opts[i]); return true; } });
+    const opts = ctx.memo.opts ??= shuffle([it.ans, ...it.ds]);
+    let hl = -1;
+    const choose = w => ctx.answer(w === it.ans, `${title(it.a)} is to ${title(it.b)} as ${title(it.c)} is to ${title(it.ans)}`);
+    const optBtns = opts.map(w => h('button', { onclick: () => choose(w) }, title(w)));
+    const paintHl = () => optBtns.forEach((b, i) => b.classList.toggle('hl', i === hl));
+    const boostBtns = Array.from({ length: BOOSTS }, () => h('button', { class: 'btn ghost', onclick: () => boost() }, `+${BOOST_MS / 1000}s`));
+    const paintBoosts = () => boostBtns.forEach((b, i) => { b.disabled = i < BOOSTS - ctx.boostsLeft(); });
+    const boost = () => { if (ctx.boost()) paintBoosts(); };
+    q.append(h('p', { class: 'analogy' }, `${title(it.a)} is to ${title(it.b)} as ${title(it.c)} is to`),
+      h('div', { class: 'wl-opts' }, optBtns), h('div', { class: 'boosts' }, boostBtns));
+    paintBoosts();
+    ctx.onKey(e => {
+      const i = +e.key - 1; if (i >= 0 && i < opts.length) { choose(opts[i]); return true; }
+      if (e.key === 'ArrowDown') { hl = (hl + 1) % opts.length; paintHl(); return true; }
+      if (e.key === 'ArrowUp') { hl = hl <= 0 ? opts.length - 1 : hl - 1; paintHl(); return true; }
+      if (e.key === 'Enter' && hl >= 0) { choose(opts[hl]); return true; }
+      if (e.key === ' ') { boost(); return true; }
+    });
   },
 };
 
-/* pipes: bit masks N=1 E=2 S=4 W=8 */
-const DIRS = [[-1, 0, 1], [0, 1, 2], [1, 0, 4], [0, -1, 8]];
-const opp = b => (b <= 2 ? b << 2 : b >> 2);
-const rotCW = (m, k = 1) => { for (let i = 0; i < mod(k, 4); i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
-
-function genPipes(n) {
-  const r0 = rnd(0, n - 1), r1 = rnd(0, n - 1);
-  const seen = Array.from({ length: n }, () => Array(n).fill(false));
-  const path = [];
-  (function dfs(r, c) {
-    seen[r][c] = true; path.push([r, c]);
-    if (r === r1 && c === n - 1) return true;
-    for (const [dr, dc] of shuffle(DIRS.slice())) {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < n && nc >= 0 && nc < n && !seen[nr][nc] && dfs(nr, nc)) return true;
-    }
-    path.pop(); return false;
-  })(r0, 0);
-  const mask = Array(n * n).fill(0);
-  path.forEach(([r, c], k) => {
-    let m = 0;
-    if (k === 0) m |= 8;
-    if (k === path.length - 1) m |= 2;
-    for (const nb of [path[k - 1], path[k + 1]]) if (nb) {
-      const dr = nb[0] - r, dc = nb[1] - c;
-      m |= dr === -1 ? 1 : dc === 1 ? 2 : dr === 1 ? 4 : 8;
-    }
-    mask[r * n + c] = m;
-  });
-  for (let i = 0; i < mask.length; i++) if (!mask[i]) mask[i] = pick([5, 10, 3, 6, 12, 9]);
-  return { mask, r0, r1, pathIdx: path.map(([r, c]) => r * n + c) };
-}
-
-function flowFrom(cur, n, r0) {
-  const reached = new Set(), start = r0 * n;
-  if (!(cur[start] & 8)) return reached;
-  const stack = [start]; reached.add(start);
+/* Pipe swap: two fixed pipe ends and a handful of pipe pieces on a 5x5 board; every other square
+   is a fixed grey block. Only pieces can be swapped (they never rotate). The pieces are the
+   route between the ends, plus decoys at higher levels, scrambled by swapping, so the solution
+   is always reachable. */
+const bitTo = (a, b, n) => { const dr = Math.floor(b / n) - Math.floor(a / n), dc = b % n - a % n; return dr === -1 ? 1 : dc === 1 ? 2 : dr === 1 ? 4 : 8; };
+function reach(cur, n, from) {
+  const seen = new Set([from]), stack = [from];
   while (stack.length) {
     const i = stack.pop(), r = Math.floor(i / n), c = i % n;
     for (const [dr, dc, b] of DIRS) {
-      if (!(cur[i] & b)) continue;
-      const nr = r + dr, nc = c + dc;
-      if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
-      const j = nr * n + nc;
-      if ((cur[j] & opp(b)) && !reached.has(j)) { reached.add(j); stack.push(j); }
+      const nr = r + dr, nc = c + dc, j = nr * n + nc;
+      if ((cur[i] & b) && nr >= 0 && nr < n && nc >= 0 && nc < n && (cur[j] & opp(b)) && !seen.has(j)) { seen.add(j); stack.push(j); }
     }
   }
-  return reached;
+  return seen;
+}
+function genPipePuzzle(lv) {
+  const n = 5;
+  const [minP, maxP] = [[0, 0], [3, 4], [4, 5], [5, 7], [6, 8], [7, 9]][lv], decoys = [0, 0, 0, 1, 1, 2][lv], swaps = [0, 1, 2, 2, 3, 3][lv];
+  const border = i => { const r = Math.floor(i / n), c = i % n; return r === 0 || c === 0 || r === n - 1 || c === n - 1; };
+  const nbrs = i => DIRS.map(([dr, dc]) => [Math.floor(i / n) + dr, i % n + dc]).filter(([r, c]) => r >= 0 && r < n && c >= 0 && c < n).map(([r, c]) => r * n + c);
+  for (;;) {
+    const L = rnd(minP, maxP), a = pick([...Array(n * n).keys()].filter(border));
+    const path = [a], used = new Set([a]);
+    // self-avoiding walk that never runs alongside itself, so the route is one clean line
+    for (let k = 0; k <= L; k++) {
+      const cur = path[path.length - 1];
+      let opts = nbrs(cur).filter(j => !used.has(j) && nbrs(j).every(x => x === cur || !used.has(x)));
+      if (k === L) opts = opts.filter(border);
+      if (!opts.length) break;
+      const nx = pick(opts); path.push(nx); used.add(nx);
+    }
+    if (path.length !== L + 2) continue;
+    const b = path[path.length - 1];
+    const mask = Array(n * n).fill(0);
+    mask[a] = bitTo(a, path[1], n); mask[b] = bitTo(b, path[path.length - 2], n);
+    const pieces = path.slice(1, -1);
+    pieces.forEach((i, k) => { mask[i] = bitTo(i, path[k], n) | bitTo(i, path[k + 2], n); });
+    const free = shuffle([...Array(n * n).keys()].filter(i => !used.has(i))).slice(0, decoys);
+    free.forEach(i => { mask[i] = pick([3, 6, 12, 9, 5, 10]); });
+    const movable = [...pieces, ...free];
+    const cur = mask.slice();
+    for (let k = 0; k < swaps; k++) {
+      const x = pick(pieces.filter(i => cur[i] === mask[i])) ?? pick(pieces);
+      const cands = movable.filter(j => j !== x && cur[j] !== cur[x]);
+      if (!cands.length) break;
+      const y = pick(cands); [cur[x], cur[y]] = [cur[y], cur[x]];
+    }
+    if (!reach(cur, n, a).has(b)) return { n, cur, a, b, movable: new Set(movable) };
+  }
+}
+function pipeSvg(m, term) {
+  const ends = [[1, 50, 0], [2, 100, 50], [4, 50, 100], [8, 0, 50]].filter(([b]) => m & b);
+  return s('svg', { viewBox: '0 0 100 100' },
+    ends.map(([, x, y]) => s('line', { x1: 50, y1: 50, x2: x, y2: y, stroke: 'currentColor', 'stroke-width': 24 })),
+    term ? s('circle', { cx: 50, cy: 50, r: 22, fill: 'currentColor' }) : s('circle', { cx: 50, cy: 50, r: 12, fill: 'currentColor' }));
 }
 
-const flowDrill = {
-  id: 'flow', area: 'logi', name: 'Flow Link', count: 10, timeNote: '30–50 s each',
-  desc: 'Rotate pipe tiles to connect the blue inlet on the left to the outlet on the right.',
+const pipeGame = {
+  id: 'flow', area: 'logi', name: 'Pipe Swap', count: 10, timeNote: '25–35 s each',
+  test: { count: 10, gameMin: 4, itemSec: 20, guess: 0, examples: 3 },
+  desc: 'Swap the pipe pieces until the two pipe ends are connected.',
   skills: 'Spatial reasoning, planning, visual scanning',
-  howto: ['Click a tile to rotate it 90° clockwise.',
-    'Tiles connected to the inlet turn blue, so you can see how far the flow reaches.',
-    'The question ends as soon as the flow reaches the outlet. Grids get bigger as the level rises.'],
-  limit: lv => [0, 30, 30, 40, 40, 50][lv],
+  howto: ['The two dark squares are the pipe ends. Grey squares are fixed blocks.',
+    'Only the pipe pieces can move, and only by swapping places with another piece. They never rotate.',
+    'Click two pieces to swap them (the first one highlights), or drag one onto another. Keyboard: arrows to move, Enter to select and swap.',
+    'The question ends as soon as the ends are connected.'],
+  limit: lv => [0, 25, 25, 30, 30, 35][lv],
   render(q, ctx) {
-    const n = [0, 4, 4, 5, 5, 6][ctx.level];
-    const { mask, r0, r1, pathIdx } = genPipes(n);
-    const turns = mask.map(() => rnd(0, 3));
-    const cur = () => mask.map((m, i) => rotCW(m, turns[i]));
-    const isSolved = () => { const c = cur(), end = r1 * n + n - 1; return flowFrom(c, n, r0).has(end) && (c[end] & 2); };
-    while (isSolved()) turns[pick(pathIdx)]++;
-    let locked = false;
-    const tiles = [];
-    const board = h('div', { class: 'pipes', style: `--n:${n}` });
-    const sink = h('div', { class: 'port sink' }, h('i'));
-    for (let r = 0; r < n; r++) {
-      board.append(r === r0 ? h('div', { class: 'port src' }, h('i')) : h('div'));
-      for (let c = 0; c < n; c++) {
-        const i = r * n + c, m = mask[i];
-        const svg = s('svg', { viewBox: '0 0 100 100' },
-          [[1, 50, 0], [2, 100, 50], [4, 50, 100], [8, 0, 50]].filter(([b]) => m & b)
-            .map(([, x, y]) => s('line', { x1: 50, y1: 50, x2: x, y2: y, stroke: 'currentColor', 'stroke-width': 22 })),
-          s('circle', { cx: 50, cy: 50, r: 11, fill: 'currentColor' }));
-        const t = h('button', { class: 'tile', 'aria-label': `tile row ${r + 1} column ${c + 1}`, onclick: () => {
-          if (locked) return;
-          turns[i]++; paint();
-          if (isSolved()) { locked = true; const id = setTimeout(() => ctx.answer(true, 'Connected'), 350); ctx.onCleanup(() => clearTimeout(id)); }
-        } }, svg);
-        tiles.push(t); board.append(t);
-      }
-      board.append(r === r1 ? sink : h('div'));
+    const { n, cur, a, b, movable } = genPipePuzzle(ctx.level);
+    let sel = null, from = null, dragged = false, locked = false, cursor = [...movable][0];
+    const cells = [];
+    const pieceAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.piece');
+    const grid = h('div', {
+      class: 'pgrid',
+      onpointerdown: e => { const t = e.target.closest('.piece'); from = t ? +t.dataset.i : null; dragged = false; },
+      onpointerup: e => { const t = pieceAt(e), to = t ? +t.dataset.i : null; if (from != null && to != null && to !== from) { dragged = true; swap(from, to); } from = null; },
+    });
+    for (let i = 0; i < n * n; i++) {
+      let el;
+      if (i === a || i === b) el = h('div', { class: 'pc term' }, pipeSvg(cur[i], true));
+      else if (movable.has(i)) el = h('button', { class: 'pc piece', 'data-i': i, 'aria-label': `pipe piece row ${Math.floor(i / n) + 1} column ${i % n + 1}`, onclick: () => { if (dragged) { dragged = false; return; } tap(i); } });
+      else el = h('div', { class: 'pc' });
+      cells.push(el); grid.append(el);
+    }
+    function tap(i) {
+      if (locked) return;
+      if (sel === null) sel = i; else if (sel === i) sel = null; else return swap(sel, i);
+      paint();
+    }
+    function swap(x, y) {
+      if (locked) return;
+      [cur[x], cur[y]] = [cur[y], cur[x]]; sel = null;
+      const r = reach(cur, n, a);
+      if (r.has(b)) { locked = true; r.forEach(i => cells[i].classList.add('wet')); const id = setTimeout(() => ctx.answer(true, 'Connected'), 450); ctx.onCleanup(() => clearTimeout(id)); }
+      paint();
     }
     function paint() {
-      const reached = flowFrom(cur(), n, r0);
-      tiles.forEach((t, i) => { t.classList.toggle('wet', reached.has(i)); t.firstChild.style.transform = `rotate(${turns[i] * 90}deg)`; });
-      sink.classList.toggle('wet', !!isSolved());
+      movable.forEach(i => { const el = cells[i]; el.replaceChildren(pipeSvg(cur[i])); el.classList.toggle('sel', sel === i); el.classList.toggle('cur', cursor === i && kbd); });
     }
-    q.append(h('p', { class: 'prompt' }, 'Connect the inlet to the outlet'), board);
+    let kbd = false;
+    q.append(h('p', { class: 'prompt' }, 'Swap the pipes to connect the two ends'), grid);
     paint();
+    ctx.onKey(e => {
+      const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (mv) {
+        kbd = true;
+        const r0 = Math.floor(cursor / n), c0 = cursor % n;
+        // nearest piece in that direction (allowing a sideways offset)
+        let best = null, bd = Infinity;
+        movable.forEach(i => {
+          const dr = Math.floor(i / n) - r0, dc = i % n - c0, along = dr * mv[0] + dc * mv[1], side = Math.abs(dr * mv[1]) + Math.abs(dc * mv[0]);
+          if (along > 0 && along + side * 2 < bd) { bd = along + side * 2; best = i; }
+        });
+        if (best != null) cursor = best;
+        paint(); return true;
+      }
+      if (e.key === 'Enter' || e.key === ' ') { kbd = true; tap(cursor); paint(); return true; }
+    });
   },
 };
 
 const SHAPES = ['circle', 'square', 'triangle', 'diamond'];
 function symbol(shape, fill) {
-  const f = fill === 'solid' ? 'currentColor' : fill === 'hollow' ? 'var(--surface)' : 'url(#hatch)';
+  const f = fill === 'solid' ? 'currentColor' : 'var(--surface)';
   const a = { style: `fill:${f}`, stroke: 'currentColor', 'stroke-width': 2.5, 'stroke-linejoin': 'round' };
-  if (shape === 'circle') return s('circle', { r: 15, ...a });
-  if (shape === 'square') return s('rect', { x: -13, y: -13, width: 26, height: 26, ...a });
-  if (shape === 'triangle') return s('polygon', { points: '0,-16 15,12 -15,12', ...a });
-  return s('polygon', { points: '0,-17 16,0 0,17 -16,0', ...a });
+  if (shape === 'circle') return s('circle', { r: 14, ...a });
+  if (shape === 'square') return s('rect', { x: -12, y: -12, width: 24, height: 24, ...a });
+  if (shape === 'triangle') return s('polygon', { points: '0,-15 14,11 -14,11', ...a });
+  return s('polygon', { points: '0,-16 15,0 0,16 -15,0', ...a });
 }
 
-const ringDrill = {
-  id: 'ring', area: 'logi', name: 'Ring Match', count: 10, timeNote: '25–35 s each',
-  desc: 'Rotate the inner ring until every symbol shares exactly one feature with its outer neighbour.',
+/* Shape wheel: N evenly spaced positions. A few shapes sit on the wheel and the same number sit
+   outside it. The answer is the one rotation where every wheel shape faces an outside shape and
+   each pair matches in shape or shading, but not both. */
+const ringGame = {
+  id: 'ring', area: 'logi', name: 'Shape Wheel', count: 10, timeNote: '25–35 s each',
+  test: { count: 10, gameMin: 4, itemSec: 12, guess: 0.1, examples: 3 },
+  desc: 'Rotate the wheel to the one position where every shape on it sits next to an outer shape with the same shape or the same shading, but not both.',
   skills: 'Logical rules, mental rotation, systematic checking',
-  howto: ['Each symbol has a shape and a shading.',
-    'Rotate the inner ring (← → keys or the buttons) so every inner symbol matches the outer symbol beside it in shape OR shading, but not both.',
-    'Exactly one position works. Press Submit (or Enter) when you find it.',
-    'Tip: find one outer symbol and check only the inner symbols that could sit next to it, rather than trying every position.'],
+  howto: ['Every shape on the wheel must sit next to a shape outside the wheel.',
+    'Each pair must match in shape OR shading. Both matching is wrong, and neither matching is wrong.',
+    'Drag to rotate the wheel (or use ← →), then press Submit (or Enter). Exactly one position works.',
+    'Tip: pick the most unusual outer shape and check only the wheel positions that could sit next to it.'],
   limit: lv => [0, 25, 25, 30, 30, 35][lv],
   render(q, ctx) {
-    const lv = ctx.level, N = [0, 5, 5, 6, 7, 8][lv];
-    const SH = lv <= 2 ? SHAPES.slice(0, 3) : SHAPES;
-    const FI = lv <= 3 ? ['solid', 'hollow'] : ['solid', 'hollow', 'striped'];
-    const one = (a, b) => (a.shape === b.shape) !== (a.fill === b.fill);
+    const lv = ctx.level, N = [0, 6, 8, 8, 10, 10][lv], m = [0, 3, 3, 4, 4, 5][lv];
+    const SH = lv <= 2 ? SHAPES.slice(0, 3) : SHAPES, FI = ['solid', 'hollow'];
+    const one = (x, y) => (x.shape === y.shape) !== (x.fill === y.fill);
     let outer, inner, sol;
-    // inner[j] sits at position mod(j + turns, N); valid when every position pairs on exactly one feature
-    const valid = t => outer.every((o, i) => one(o, inner[mod(i - t, N)]));
-    for (let tries = 0; tries < 500; tries++) {
-      outer = Array.from({ length: N }, () => ({ shape: pick(SH), fill: pick(FI) }));
-      sol = rnd(0, N - 1); inner = Array(N);
-      outer.forEach((o, i) => {
-        inner[mod(i - sol, N)] = Math.random() < 0.5
-          ? { shape: o.shape, fill: pick(FI.filter(f => f !== o.fill)) }
+    const valid = t => Object.entries(inner).every(([j, sym]) => { const o = outer[mod(+j + t, N)]; return o && one(o, sym); });
+    for (let tries = 0; tries < 2000; tries++) {
+      outer = {}; inner = {};
+      sol = rnd(0, N - 1);
+      shuffle([...Array(N).keys()]).slice(0, m).forEach(p => {
+        const o = outer[p] = { shape: pick(SH), fill: pick(FI) };
+        inner[mod(p - sol, N)] = rand() < 0.5
+          ? { shape: o.shape, fill: o.fill === 'solid' ? 'hollow' : 'solid' }
           : { shape: pick(SH.filter(x => x !== o.shape)), fill: o.fill };
       });
       if ([...Array(N).keys()].filter(valid).length === 1) break;
     }
-    let turns = sol + rnd(1, N - 1);
-    const step = 360 / N, R1 = 112, R2 = 62;
+    const step = 360 / N, R = 92, RI = 66, RO = 124;
+    let turns = sol + rnd(1, N - 1), live = 0, drag = null;
     const at = (k, r) => [Math.sin(k * step * Math.PI / 180) * r, -Math.cos(k * step * Math.PI / 180) * r];
     const ups = [];
-    const innerG = s('g', { class: 'inner' }, inner.map((sym, j) => {
-      const [x, y] = at(j, R2);
-      const g = s('g', { class: 'up' }, symbol(sym.shape, sym.fill));
-      g.dataset.x = x; g.dataset.y = y; ups.push(g); return g;
-    }));
-    const svg = s('svg', { class: 'ring', viewBox: '-150 -150 300 300', role: 'img', 'aria-label': 'Two concentric rings of symbols' },
-      s('defs', {}, s('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
-        s('rect', { width: 6, height: 6, style: 'fill:var(--surface)' }), s('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'currentColor', 'stroke-width': 3 }))),
-      s('circle', { r: R1, fill: 'none', style: 'stroke:var(--line)', 'stroke-width': 1.5 }),
-      s('circle', { r: R2, fill: 'none', style: 'stroke:var(--line)', 'stroke-width': 1.5 }),
-      outer.map((_, i) => { const [x1, y1] = at(i, R2 + 20), [x2, y2] = at(i, R1 - 20); return s('line', { x1, y1, x2, y2, style: 'stroke:var(--line)', 'stroke-width': 2 }); }),
-      outer.map((o, i) => { const [x, y] = at(i, R1); return s('g', { transform: `translate(${x},${y})` }, symbol(o.shape, o.fill)); }),
-      innerG);
+    const wheel = s('g', { class: 'wheel snap' },
+      s('circle', { r: R, style: 'fill:var(--blank);stroke:var(--line)', 'stroke-width': 2 }),
+      Object.entries(inner).map(([j, sym]) => { const [x, y] = at(+j, RI); const g = s('g', {}, symbol(sym.shape, sym.fill)); g.dataset.x = x; g.dataset.y = y; ups.push(g); return g; }));
+    const svg = s('svg', { class: 'spin', viewBox: '-150 -150 300 300', role: 'img', 'aria-label': 'A wheel of shapes with shapes around it' },
+      Object.entries(outer).map(([p, o]) => { const [x, y] = at(+p, RO); return s('g', { transform: `translate(${x},${y})` }, symbol(o.shape, o.fill)); }),
+      wheel);
     const apply = () => {
-      const G = turns * step;
-      innerG.style.transform = `rotate(${G}deg)`;
+      const G = turns * step + live;
+      wheel.style.transform = `rotate(${G}deg)`;
       ups.forEach(g => { g.style.transform = `translate(${g.dataset.x}px,${g.dataset.y}px) rotate(${-G}deg)`; });
     };
+    const angle = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; };
+    svg.addEventListener('pointerdown', e => { drag = angle(e); wheel.classList.remove('snap'); svg.setPointerCapture(e.pointerId); });
+    svg.addEventListener('pointermove', e => { if (drag == null) return; let d = angle(e) - drag; d = ((d + 540) % 360) - 180; live += d; drag = angle(e); apply(); });
+    const endDrag = () => { if (drag == null) return; drag = null; wheel.classList.add('snap'); turns += Math.round(live / step); live = 0; apply(); };
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
     const spin = d => { turns += d; apply(); };
-    const submit = () => ctx.answer(valid(turns), valid(turns) ? 'Every pair shares exactly one feature' : 'Not this position: some pairs shared both features or neither');
-    q.append(h('p', { class: 'rule' }, 'Each inner symbol must match its outer neighbour in shape or shading, not both.'), svg,
+    const submit = () => ctx.answer(valid(mod(turns, N)), valid(mod(turns, N)) ? 'Every pair matches on exactly one feature' : 'Not this position');
+    q.append(h('p', { class: 'rule' }, 'Same shape or same shading, but not both.'), svg,
       h('div', { class: 'btns' },
-        h('button', { class: 'btn ghost', onclick: () => spin(-1), 'aria-label': 'Rotate anticlockwise' }, '⟲ Rotate'),
-        h('button', { class: 'btn', onclick: submit }, 'Submit'),
-        h('button', { class: 'btn ghost', onclick: () => spin(1), 'aria-label': 'Rotate clockwise' }, 'Rotate ⟳')));
+        h('button', { class: 'btn ghost', onclick: () => spin(-1), 'aria-label': 'Rotate anticlockwise' }, '⟲'),
+        h('button', { class: 'btn ghost', onclick: () => spin(1), 'aria-label': 'Rotate clockwise' }, '⟳')));
+    ctx.foot(h('button', { class: 'next', onclick: submit }, 'Submit'));
     apply();
     ctx.onKey(e => {
       if (e.key === 'ArrowLeft') { spin(-1); return true; }
@@ -590,69 +817,129 @@ const ringDrill = {
   },
 };
 
-const DRILLS = [windowDrill, changeDrill, linksDrill, analogyDrill, flowDrill, ringDrill];
+/* order matches the full assessment: numerical, verbal, logical */
+const GAMES = [netGame, racerGame, linksGame, analogyGame, pipeGame, ringGame];
 const AREAS = { num: ['Numerical reasoning', 'var(--num)'], verb: ['Verbal reasoning', 'var(--verb)'], logi: ['Logical reasoning', 'var(--logi)'] };
+const TOTAL_ITEMS = GAMES.reduce((a, d) => a + d.test.count, 0), TOTAL_MIN = GAMES.reduce((a, d) => a + d.test.gameMin, 0);
 
 /* ---------- runner ---------- */
 let S = null;
 const setBar = f => { $('#bar').style.transform = `scaleX(${f})`; };
+const setClock = (txt, low = false) => { const c = $('#ph-clock'); c.textContent = txt; c.classList.toggle('low', low); };
+const foot = (...els) => $('#foot').replaceChildren(...els);
 const show = v => { $('#home-view').hidden = v !== 'home'; $('#play-view').hidden = v !== 'play'; };
-function runCleanups() { if (!S) return; const c = S.cleanups; S.cleanups = []; c.forEach(fn => fn()); }
+function runCleanups() { if (!S) return; const c = S.cleanups; S.cleanups = []; S.key = S.keyUp = null; c.forEach(fn => fn()); }
+const isTest = () => S?.mode === 'test';
 
-function startDrill(d) {
-  const start = startLevel(d.id);
-  S = { d, level: start, start, i: 0, log: [], scale: $('#relaxed').checked ? 2 : 1, used: new Set(), key: null, cleanups: [] };
-  show('play');
-  $('#ph-title').textContent = d.name;
-  $('#ph-prog').textContent = `${d.count} questions · starting at level ${start}`;
-  setBar(1);
+function startGame(d, mode = 'drill', battery = null) {
+  runCleanups();
+  const test = mode === 'test', start = test ? 1 : startLevel(d.id);
+  S = { d, mode, battery, level: start, start, i: 0, ex: 0, log: [], theta: 0, phase: test ? 'example' : 'scored',
+    scale: !test && $('#relaxed').checked ? 2 : 1, used: new Set(), key: null, keyUp: null, cleanups: [], boosts: BOOSTS, seed: 0, memo: {} };
+  show('play'); window.scrollTo(0, 0);
+  $('#ph-title').textContent = test ? 'Instructions' : 'Drill';
+  setBar(0); setClock('');
   const q = $('#q'); q.innerHTML = '';
-  const go = h('button', { class: 'btn', onclick: nextQ }, 'Start');
-  q.append(h('div', { class: 'intro' }, h('p', { class: 'lead' }, d.desc), h('ol', {}, d.howto.map(t => h('li', {}, t))),
-    h('p', { class: 'skills' }, 'Trains: ' + d.skills),
-    h('p', { class: 'skills' }, start > 1
-      ? `You start at level ${start}, one below where your last session peaked. Wrong answers never drop your level.`
-      : 'You start at level 1. Two correct in a row, or one fast correct answer, moves you up. Wrong answers never drop your level.'),
-    go));
+  const T = d.test;
+  $('#ph-prog').textContent = battery ? `Game ${battery.idx + 1} of ${GAMES.length}` : '';
+  const go = h('button', { class: 'next', onclick: () => nextQ() }, test ? 'Practice' : 'Start');
+  foot(go);
+  q.append(h('div', { class: 'intro' },
+    h('div', { class: 'area-tag' }, h('span', { class: 'swatch', style: `background:${AREAS[d.area][1]}` }), AREAS[d.area][0]),
+    h('h2', {}, d.name),
+    h('p', { class: 'lead' }, d.desc), h('ol', {}, d.howto.map(t => h('li', {}, t))),
+    test ? h('div', { class: 'box' }, h('b', {}, 'Format'), h('ul', {},
+      h('li', {}, `Practice: ${T.examples} questions, ${T.itemSec} seconds each. You must answer each one correctly to move on (a wrong answer means retrying the same question). They don't count.`),
+      h('li', {}, `Test: ${T.count} questions, ${T.itemSec} seconds each${d === racerGame ? ' including the 5-second planning time' : ''}.`),
+      h('li', {}, 'No feedback during the test. Each question gets harder after a right answer and easier after a wrong one.')))
+      : h('p', { class: 'skills' }, start > 1
+        ? `You start at level ${start}, one below where your last session peaked. Wrong answers never drop your level.`
+        : 'You start at level 1. Two correct in a row, or one fast correct answer, moves you up. Wrong answers never drop your level.'),
+    h('p', { class: 'skills' }, 'Trains: ' + d.skills)));
   go.focus();
 }
 
-function nextQ() {
+function scoredIntro() {
+  const d = S.d, T = d.test, q = $('#q');
+  $('#ph-prog').textContent = ''; $('#ph-title').textContent = 'Practice complete';
+  setBar(0); setClock(''); q.innerHTML = '';
+  const go = h('button', { class: 'next', onclick: () => { S.phase = 'scored'; S.theta = 0; S.boosts = BOOSTS; nextQ(); } }, 'Start test');
+  foot(go);
+  q.append(h('div', { class: 'intro' }, h('h2', {}, 'The test starts now'),
+    h('table', {}, h('tbody', {}, h('tr', {}, h('td', {}, 'Duration'), h('td', { style: 'text-align:right' }, `${T.count} questions`)),
+      h('tr', {}, h('td', {}, 'Time limit'), h('td', { style: 'text-align:right' }, `${T.itemSec} seconds per question`)))),
+    h('p', { class: 'skills' }, 'There\'s no feedback from here.')));
+  go.focus();
+}
+
+function nextQ(retry = false) {
   if (!S) return;
   runCleanups();
-  if (S.i >= S.d.count) return finish();
-  const sess = S, d = S.d, lv = S.level, q = $('#q');
-  q.innerHTML = '';
-  $('#ph-prog').textContent = `Question ${S.i + 1} of ${d.count} · level ${lv}`;
-  let done = false;
+  const sess = S, d = S.d, test = isTest(), T = d.test, q = $('#q');
+  const example = S.phase === 'example';
+  if (example && S.ex >= T.examples) return scoredIntro();
+  if (!example && S.i >= (test ? T.count : d.count)) return test ? finishTest() : finish();
+  if (!retry) { S.seed = (Math.random() * 2 ** 31) | 0; S.memo = {}; }
+  seedRand(S.seed);
+  const lv = example ? Math.min(S.ex + 1, 2) : test ? levelFor(S.theta) : S.level;
+  q.innerHTML = ''; foot();
+  $('#ph-prog').textContent = example ? `${S.ex + 1} of ${T.examples}` : `${S.i + 1} of ${test ? T.count : d.count}`;
+  $('#ph-title').textContent = example ? 'Practice' : test ? d.name : `Level ${lv}`;
+  let done = false, limitMs = 0;
   const t0 = performance.now();
   const ctx = {
-    level: lv, scale: S.scale, used: S.used,
+    level: lv, scale: S.scale, used: S.used, memo: S.memo,
     onKey: fn => { S.key = fn; },
+    onKeyUp: fn => { S.keyUp = fn; },
+    foot,
     onCleanup: fn => { S.cleanups.push(fn); },
+    boostsLeft: () => S.boosts,
+    boost() { if (done || S !== sess || S.boosts <= 0) return false; S.boosts--; limitMs += BOOST_MS; return true; },
     answer(correct, note = '', timedOut = false) {
       if (done || S !== sess) return;
-      done = true; S.key = null; runCleanups();
+      done = true; runCleanups();
       const ms = performance.now() - t0;
-      S.log.push({ lv, correct, ms, limitMs, timedOut });
-      S.level = clamp(nextDifficulty(lv, S.log), 1, MAX_LEVEL);
-      const up = S.level > lv && S.i + 1 < sess.d.count;
-      q.append(h('div', { class: 'fb ' + (correct ? 'ok' : 'no') }, timedOut ? 'Out of time' : correct ? 'Correct' : 'Incorrect',
-        note ? h('small', {}, note) : null, up ? h('small', { class: 'up-note' }, `Level up → ${S.level}`) : null));
-      S.i++;
-      setTimeout(() => { if (S === sess) nextQ(); }, correct ? 800 : 1500);
+      const rec = { lv, correct, ms, limitMs, timedOut };
+      if (example) {
+        if (correct) {
+          S.ex++;
+          q.append(h('div', { class: 'fb ok' }, 'Correct'));
+          setTimeout(() => { if (S === sess) nextQ(); }, 1000);
+        } else {
+          const again = h('button', { class: 'next', onclick: () => nextQ(true) }, 'Retry');
+          q.append(h('div', { class: 'fb no' }, timedOut ? 'Out of time' : 'Please answer correctly', h('small', {}, 'Same question again')));
+          foot(again);
+          S.key = e => { if (e.key === 'Enter') { nextQ(true); return true; } };
+          again.focus();
+        }
+      } else if (test) {
+        S.log.push(rec); S.i++;
+        S.theta = estimate(S.log, T.guess).theta;
+        q.append(h('div', { class: 'fb neutral' }, timedOut ? 'Time\'s up' : 'Answer recorded'));
+        setTimeout(() => { if (S === sess) nextQ(); }, 450);
+      } else {
+        S.log.push(rec);
+        S.level = clamp(nextDifficulty(lv, S.log), 1, MAX_LEVEL);
+        const up = S.level > lv && S.i + 1 < d.count;
+        q.append(h('div', { class: 'fb ' + (correct ? 'ok' : 'no') }, timedOut ? 'Out of time' : correct ? 'Correct' : 'Incorrect',
+          note ? h('small', {}, note) : null, up ? h('small', { class: 'up-note' }, `Level up → ${S.level}`) : null));
+        S.i++;
+        setTimeout(() => { if (S === sess) nextQ(); }, correct ? 800 : 1500);
+      }
     },
   };
   const out = d.render(q, ctx) || {};
-  const limitMs = out.limitMs ?? d.limit(lv) * 1000 * S.scale;
+  limitMs = out.limitMs ?? (test ? T.itemSec * 1000 : d.limit(lv) * 1000 * S.scale);
   const timer = setInterval(() => {
-    const left = 1 - (performance.now() - t0) / limitMs;
-    setBar(Math.max(0, left));
-    if (left <= 0) ctx.answer(false, '', true);
+    const leftMs = limitMs - (performance.now() - t0);
+    setBar(Math.max(0, leftMs / limitMs));
+    setClock(String(Math.max(0, Math.ceil(leftMs / 1000))), leftMs < 4000);
+    if (leftMs <= 0) ctx.answer(false, '', true);
   }, 50);
   S.cleanups.push(() => clearInterval(timer));
 }
 
+/* drill results */
 function finish() {
   const { d, log, scale, start } = S;
   const right = log.filter(x => x.correct).length;
@@ -664,15 +951,15 @@ function finish() {
   const longPlateau = crossPlateau(hist.filter(x => x.id === d.id));
   const pct = Math.round(sum.ceilAcc * 100);
   const verdict = {
-    top: [`Topped out: level ${MAX_LEVEL} at ${pct}% accuracy.`, 'This is the hardest setting. Next, try it without relaxed timing, or aim for faster answers.'],
+    top: [`Topped out: level ${MAX_LEVEL} at ${pct}% accuracy.`, 'This is the hardest setting. Next, take the real-format test, or try without relaxed timing.'],
     plateau: [`Plateau at level ${sum.ceiling}.`, `Your last ${PLATEAU_RUN} questions stayed at this level without moving up (${pct}% correct here). Re-read the strategy tip, then slow down and aim for 2 correct in a row.`],
     climbing: [`Still climbing: reached level ${sum.ceiling}.`, 'You were still moving up when the session ended. Go again to push higher.'],
   }[sum.verdict];
-  S.key = null;
-  $('#ph-prog').textContent = 'Results';
-  setBar(0);
+  runCleanups();
+  $('#ph-prog').textContent = ''; $('#ph-title').textContent = 'Results';
+  setBar(0); setClock(''); foot();
   const q = $('#q'); q.innerHTML = '';
-  const again = h('button', { class: 'btn', onclick: () => startDrill(d) }, 'Go again');
+  const again = h('button', { class: 'btn', onclick: () => startGame(d) }, 'Go again');
   q.append(
     h('div', { class: 'verdict ' + sum.verdict }, h('b', {}, verdict[0]), h('span', {}, verdict[1]),
       longPlateau ? h('span', { class: 'warn' }, `Your last 3 sessions all peaked at level ${longPlateau}. That's a real plateau: try relaxed timing to work on accuracy first, then switch back.`) : null),
@@ -680,35 +967,128 @@ function finish() {
       h('div', { class: 'stat' }, h('b', {}, `${start} → ${sum.ceiling}`), h('span', {}, 'start → highest level')),
       h('div', { class: 'stat' }, h('b', {}, `${right}/${log.length}`), h('span', {}, 'correct')),
       h('div', { class: 'stat' }, h('b', {}, `${(avgMs / 1000).toFixed(1)} s`), h('span', {}, 'average per question'))),
-    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Level'), h('th', {}, 'Result'), h('th', {}, 'Time'))),
-      h('tbody', {}, log.map((x, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, x.lv),
-        h('td', { class: x.correct ? 'ok-t' : 'no-t' }, x.correct ? 'Correct' : x.timedOut ? 'Timed out' : 'Wrong'),
-        h('td', {}, `${(x.ms / 1000).toFixed(1)} s`))))),
-    h('div', { class: 'btns' }, again, h('button', { class: 'btn ghost', onclick: goHome }, 'All drills')));
+    itemTable(log),
+    h('div', { class: 'btns' }, again, h('button', { class: 'btn ghost', onclick: () => startGame(d, 'test') }, 'Take the test'), h('button', { class: 'btn ghost', onclick: goHome }, 'All games')));
   again.focus();
 }
 
-function goHome() { runCleanups(); S = null; renderHome(); show('home'); }
+function itemTable(log) {
+  return h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Difficulty'), h('th', {}, 'Result'), h('th', {}, 'Time'))),
+    h('tbody', {}, log.map((x, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, `${x.lv} / ${MAX_LEVEL}`),
+      h('td', { class: x.correct ? 'ok-t' : 'no-t' }, x.correct ? 'Correct' : x.timedOut ? 'Timed out' : 'Wrong'),
+      h('td', {}, `${(x.ms / 1000).toFixed(1)} s`)))));
+}
+const stenBar = st => h('span', { class: 'stenbar', 'aria-label': `sten ${st} of 10` }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < st ? 'on' : '' })));
+const SCORE_NOTE = 'How this is scored: every answer updates an estimate of your ability, and harder questions count for more (an item-response model, the same idea the real tests use). Sten (1–10) and percentile assume an average candidate scores sten 5–6. Treat them as a guide to progress, not a comparison with a real norm group.';
+
+/* test results */
+function finishTest() {
+  const { d, log, battery } = S, T = d.test;
+  runCleanups();
+  const { theta, se } = estimate(log, T.guess);
+  const right = log.filter(x => x.correct).length;
+  const avgMs = log.reduce((a, x) => a + x.ms, 0) / log.length;
+  const res = { id: d.id, t: Date.now(), right, n: T.count, theta, se, sten: stenOf(theta), pct: pctOf(theta), avgMs, top: Math.max(...log.map(x => x.lv)) };
+  const tests = store.get('rg.tests', []); tests.push(res); store.set('rg.tests', tests.slice(-300));
+  setBar(0); setClock(''); foot();
+  const q = $('#q'); q.innerHTML = '';
+
+  if (battery) {
+    battery.results.push(res);
+    if (battery.idx + 1 < GAMES.length) {
+      const nextG = GAMES[battery.idx + 1];
+      $('#ph-prog').textContent = `Game ${battery.idx + 1} of ${GAMES.length}`; $('#ph-title').textContent = 'Complete';
+      const go = h('button', { class: 'next', onclick: () => { battery.idx++; startGame(nextG, 'test', battery); } }, `Next: ${nextG.name}`);
+      foot(go);
+      q.append(h('div', { class: 'intro' }, h('h2', {}, `${d.name} complete`),
+        h('p', {}, `Next up: ${nextG.name} (${AREAS[nextG.area][0].toLowerCase()}). Results for all six games are shown at the end.`),
+        h('p', { class: 'skills' }, 'Take a breath. The next game starts with its own instructions and practice.')));
+      go.focus();
+      return;
+    }
+    return batteryReport(battery);
+  }
+
+  $('#ph-prog').textContent = ''; $('#ph-title').textContent = 'Test results';
+  const again = h('button', { class: 'btn', onclick: () => startGame(d, 'test') }, 'Retake test');
+  q.append(
+    h('div', { class: 'verdict' }, h('b', {}, `Sten ${res.sten} `, stenBar(res.sten)), h('span', {}, `About the ${ordinal(res.pct)} percentile on this model. You answered ${right} of ${T.count} correctly and reached difficulty ${res.top} of ${MAX_LEVEL}.`)),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', {}, `${right}/${T.count}`), h('span', {}, 'correct')),
+      h('div', { class: 'stat' }, h('b', {}, res.pct), h('span', {}, 'percentile (model estimate)')),
+      h('div', { class: 'stat' }, h('b', {}, `${(avgMs / 1000).toFixed(1)} s`), h('span', {}, 'average per question'))),
+    itemTable(log),
+    h('p', { class: 'note' }, SCORE_NOTE),
+    h('div', { class: 'btns' }, again, h('button', { class: 'btn ghost', onclick: () => startGame(d) }, 'Drill this game'), h('button', { class: 'btn ghost', onclick: goHome }, 'All games')));
+  again.focus();
+}
+
+function batteryReport(battery) {
+  const rs = battery.results;
+  const mean = xs => xs.reduce((a, b) => a + b, 0) / xs.length;
+  const overall = mean(rs.map(r => r.theta));
+  const rec = { t: Date.now(), theta: overall, sten: stenOf(overall), pct: pctOf(overall), games: rs.map(r => ({ id: r.id, sten: r.sten, right: r.right, n: r.n })) };
+  const all = store.get('rg.batteries', []); all.push(rec); store.set('rg.batteries', all.slice(-100));
+  $('#ph-title').textContent = 'Full assessment';
+  $('#ph-prog').textContent = '';
+  setBar(0); setClock(''); foot();
+  const q = $('#q'); q.innerHTML = '';
+  const areaRows = Object.entries(AREAS).map(([a, [label]]) => {
+    const t = mean(rs.filter(r => GAMES.find(g => g.id === r.id).area === a).map(r => r.theta));
+    return h('tr', {}, h('td', {}, label), h('td', {}, stenOf(t), ' ', stenBar(stenOf(t))), h('td', {}, pctOf(t)));
+  });
+  const gameRows = rs.map(r => {
+    const g = GAMES.find(x => x.id === r.id);
+    return h('tr', {}, h('td', {}, g.name), h('td', {}, AREAS[g.area][0].split(' ')[0]), h('td', {}, `${r.right}/${r.n}`), h('td', {}, r.sten, ' ', stenBar(r.sten)), h('td', {}, r.pct));
+  });
+  const weakest = rs.reduce((a, b) => (b.theta < a.theta ? b : a));
+  const back = h('button', { class: 'btn', onclick: goHome }, 'Back to games');
+  q.append(
+    h('div', { class: 'verdict' }, h('b', {}, `Overall sten ${rec.sten} `, stenBar(rec.sten)),
+      h('span', {}, `About the ${ordinal(rec.pct)} percentile on this model, across ${TOTAL_ITEMS} questions in six games.`),
+      h('span', {}, `Lowest game: ${GAMES.find(g => g.id === weakest.id).name} (sten ${weakest.sten}). Drill that one next.`)),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Area'), h('th', {}, 'Sten'), h('th', {}, 'Percentile'))), h('tbody', {}, areaRows)),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Game'), h('th', {}, 'Area'), h('th', {}, 'Correct'), h('th', {}, 'Sten'), h('th', {}, 'Percentile'))), h('tbody', {}, gameRows)),
+    h('p', { class: 'note' }, SCORE_NOTE),
+    h('div', { class: 'btns' }, back, h('button', { class: 'btn ghost', onclick: startBattery }, 'Retake full assessment')));
+  back.focus();
+}
+
+function startBattery() { startGame(GAMES[0], 'test', { idx: 0, results: [] }); }
+
+function goHome() {
+  if (isTest() && S.phase === 'scored' && S.i < S.d.test.count && !confirm('Quit the test? This attempt won\'t be scored.')) return;
+  runCleanups(); S = null; renderHome(); show('home');
+}
 
 function renderHome() {
-  const hist = store.get('rg.history', []);
+  const hist = store.get('rg.history', []), tests = store.get('rg.tests', []);
+  const lastB = store.get('rg.batteries', []).at(-1);
   const root = $('#cards'); root.innerHTML = '';
+  root.append(h('section', { class: 'hero' },
+    h('div', {}, h('h2', {}, 'Full assessment'),
+      h('p', {}, `All six games back to back in the real format: ${TOTAL_ITEMS} scored questions, about ${TOTAL_MIN} minutes. Each game has instructions and practice questions, then a timed test that adapts its difficulty to you, with no feedback until the end.`),
+      lastB ? h('p', {}, `Last attempt (${new Date(lastB.t).toLocaleDateString()}): overall sten ${lastB.sten} `, stenBar(lastB.sten)) : null),
+    h('button', { class: 'btn', onclick: startBattery }, 'Start full assessment')));
   for (const [area, [label, color]] of Object.entries(AREAS)) {
     root.append(h('div', { class: 'area' }, h('span', { class: 'swatch', style: `background:${color}` }), label));
-    root.append(h('div', { class: 'cards' }, DRILLS.filter(d => d.area === area).map(d => {
-      const mine = hist.filter(x => x.id === d.id);
+    root.append(h('div', { class: 'cards' }, GAMES.filter(d => d.area === area).map(d => {
+      const mine = hist.filter(x => x.id === d.id), lastT = tests.filter(x => x.id === d.id).at(-1);
       const stuckAt = crossPlateau(mine);
       const trail = mine.slice(-6).map(ceilingOf);
+      const T = d.test;
       return h('article', { class: 'card' },
         h('h3', {}, d.name),
-        h('div', { class: 'meta' }, h('span', {}, `${d.count} questions`), h('span', {}, d.timeNote)),
+        h('div', { class: 'meta' }, h('span', {}, `Test: ${T.count} questions · ${T.itemSec} s each`), h('span', {}, `${T.examples} practice`)),
         h('p', {}, d.desc), h('p', { class: 'skills' }, d.skills),
-        trail.length ? h('div', { class: 'trail', title: 'Highest level reached in each recent session' },
-          h('span', {}, 'Levels'), trail.map(c => h('i', { style: `--h:${c / MAX_LEVEL}` }, c)),
+        trail.length ? h('div', { class: 'trail', title: 'Highest drill level reached in each recent session' },
+          h('span', {}, 'Drill levels'), trail.map(c => h('i', { style: `--h:${c / MAX_LEVEL}` }, c)),
           stuckAt ? h('em', {}, `Plateau at ${stuckAt}`) : null) : null,
         h('div', { class: 'row' },
-          h('span', { class: 'best' }, mine.length ? `${mine.length} session${mine.length > 1 ? 's' : ''} · next starts at level ${startLevel(d.id)}` : 'Not tried yet'),
-          h('button', { class: 'btn', onclick: () => startDrill(d) }, 'Practise')));
+          h('span', { class: 'best' }, lastT ? `Last test: sten ${lastT.sten} (${lastT.right}/${lastT.n})` : mine.length ? `Next drill starts at level ${startLevel(d.id)}` : 'Not tried yet'),
+          h('div', { class: 'btns' },
+            h('button', { class: 'btn ghost', onclick: () => startGame(d) }, 'Drill'),
+            h('button', { class: 'btn', onclick: () => startGame(d, 'test') }, 'Test'))));
     })));
   }
 }
@@ -717,6 +1097,7 @@ document.addEventListener('keydown', e => {
   if (!S || !S.key || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (S.key(e)) e.preventDefault();
 });
+document.addEventListener('keyup', e => { if (S?.keyUp) S.keyUp(e); });
 $('#quit').addEventListener('click', goHome);
 try { $('#relaxed').checked = store.get('rg.relaxed', false); } catch {}
 $('#relaxed').addEventListener('change', e => store.set('rg.relaxed', e.target.checked));
