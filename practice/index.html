@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reasoning Gym</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --ink:#1c1f23; --muted:#646a72; --line:#dfddd7;
+  --accent:#2f6f5e; --accent-ink:#ffffff; --tint:#e3efe9;
+  --num:#8a3b3b; --verb:#8a6a2a; --logi:#4d6470;
+  --good:#2f8a55; --bad:#c0453b; --pipe:#9aa3a8; --flow:#2b87b0; --sym:#2b2f35;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15171a; --surface:#1e2125; --ink:#e9eaec; --muted:#9aa0a8; --line:#30343a;
+    --accent:#5fb89c; --accent-ink:#0f1a16; --tint:#24372f;
+    --num:#c46a6a; --verb:#c9a35a; --logi:#86a3b2;
+    --good:#56c07f; --bad:#e2675d; --pipe:#5d666d; --flow:#4fb3e0; --sym:#e9eaec;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 18px;font-weight:600}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.06)}
+:focus-visible{outline:3px solid var(--flow);outline-offset:2px}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--surface)}
+
+/* home */
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:4px 0 0;max-width:60ch}
+.opt{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+.area{margin:28px 0 10px;display:flex;align-items:center;gap:10px;font-weight:600}
+.swatch{width:14px;height:14px;border-radius:3px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:18px}
+.card p{margin:0}
+.meta{display:flex;gap:12px;color:var(--muted);font-size:13px;flex-wrap:wrap}
+.skills{color:var(--muted);font-size:14px}
+.card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
+.best{font-size:13px;color:var(--muted)}
+
+/* play */
+.play-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.play-head h2{margin:0;font-size:20px}
+.prog{color:var(--muted);font-size:14px}
+.timebar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:20px}
+.timebar i{display:block;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
+.q{min-height:420px;display:flex;flex-direction:column;align-items:center;gap:16px;position:relative}
+.prompt{margin:0;font-size:18px;text-align:center}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.intro{max-width:600px;align-self:stretch;margin:0 auto}
+.intro h2{margin:0 0 4px}
+.intro .lead{font-size:18px;margin:0 0 8px}
+.intro li{margin:4px 0}
+.fb{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--surface);border:2px solid;border-radius:12px;padding:12px 22px;text-align:center;font-weight:700;font-size:20px;box-shadow:0 8px 30px rgba(0,0,0,.18);max-width:90%;z-index:5}
+.fb small{display:block;font-weight:400;font-size:14px;color:var(--muted);margin-top:2px}
+.fb.ok{border-color:var(--good);color:var(--good)}
+.fb.no{border-color:var(--bad);color:var(--bad)}
+
+/* max window */
+.grid{--cs:min(56px, calc((100vw - 48px) / var(--n) - 5px));display:grid;grid-template-columns:repeat(var(--n),var(--cs));gap:5px}
+.cell{width:var(--cs);height:var(--cs);border:2px solid var(--line);background:var(--surface);border-radius:6px;font-size:clamp(14px,4.5vw,20px);font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.cell.neg{color:var(--bad)}
+.cell.in{background:var(--tint);border-color:var(--accent)}
+
+/* exact change */
+.target{font-size:32px;color:var(--accent);margin-left:6px}
+.flash{width:150px;height:150px;border-radius:20px;border:2px solid var(--line);background:var(--surface);font-size:56px;font-weight:700;font-variant-numeric:tabular-nums}
+.flash.got{border-color:var(--good);background:var(--tint)}
+.mini{width:150px;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--muted);transform-origin:left}
+.status{margin:0;color:var(--muted)}
+
+/* verbal */
+.pair{display:flex;gap:18px;align-items:center;font-size:clamp(24px,6vw,36px);font-weight:700;letter-spacing:.02em;margin:24px 0;flex-wrap:wrap;justify-content:center}
+.pair .dash{color:var(--muted);font-weight:400}
+.analogy{font-size:clamp(18px,4.5vw,24px);text-align:center;margin:24px 0}
+.analogy b{letter-spacing:.03em}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(140px,220px));gap:10px}
+.opts .btn{padding:14px}
+
+/* flow link */
+.pipes{--cs:min(64px, calc((100vw - 80px) / var(--n) - 3px));display:grid;grid-template-columns:18px repeat(var(--n),var(--cs)) 18px;gap:3px;align-items:center}
+.tile{width:var(--cs);height:var(--cs);padding:0;border:1px solid var(--line);background:var(--surface);border-radius:6px;color:var(--pipe)}
+.tile.wet{color:var(--flow)}
+.tile svg{width:100%;height:100%;display:block;transition:transform .12s ease}
+.port{height:var(--cs);display:flex;align-items:center}
+.port i{display:block;width:100%;height:calc(var(--cs) * .22);background:var(--pipe)}
+.port.src i{background:var(--flow);border-radius:4px 0 0 4px}
+.port.sink i{border-radius:0 4px 4px 0}
+.port.sink.wet i{background:var(--flow)}
+
+/* ring match */
+.ring{width:min(340px,88vw);height:auto;color:var(--sym)}
+.ring .inner,.ring .up{transition:transform .22s ease}
+.rule{max-width:520px;text-align:center;color:var(--muted);margin:0}
+
+.fb .up-note{color:var(--accent);font-weight:700}
+.trail{display:flex;align-items:flex-end;gap:4px;font-size:12px;color:var(--muted);height:34px;margin-top:4px}
+.trail span{align-self:center;margin-right:4px}
+.trail i{font-style:normal;width:18px;height:calc(10px + var(--h) * 22px);background:var(--tint);border-top:2px solid var(--accent);display:flex;align-items:flex-start;justify-content:center;font-size:11px;color:var(--ink);border-radius:2px 2px 0 0}
+.trail em{align-self:center;margin-left:6px;font-style:normal;color:var(--bad);font-weight:600}
+
+/* results */
+.verdict{width:100%;max-width:600px;border-left:4px solid var(--accent);background:var(--surface);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.verdict.plateau{border-left-color:var(--verb)}
+.verdict b{font-size:18px}
+.verdict span{color:var(--muted)}
+.verdict .warn{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;width:100%;max-width:600px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font-size:26px}
+.stat span{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;max-width:600px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500}
+.ok-t{color:var(--good)} .no-t{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section id="home-view">
+    <div class="top">
+      <div>
+        <h1>Reasoning Gym</h1>
+        <p class="sub">Short, timed, adaptive drills for game-style cognitive assessments: numerical, verbal and logical reasoning. Each drill gets harder as you answer correctly.</p>
+      </div>
+      <label class="opt"><input type="checkbox" id="relaxed"> Relaxed timing (×2)</label>
+    </div>
+    <div id="cards"></div>
+  </section>
+
+  <section id="play-view" hidden>
+    <div class="play-head">
+      <div><h2 id="ph-title"></h2><div class="prog" id="ph-prog"></div></div>
+      <button class="btn ghost" id="quit">Quit</button>
+    </div>
+    <div class="timebar"><i id="bar"></i></div>
+    <div class="q" id="q"></div>
+  </section>
+</div>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = (sel, el = document) => el.querySelector(sel);
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const mod = (a, n) => ((a % n) + n) % n;
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function s(tag, attrs, ...kids) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  kids.flat().forEach(k => k && el.append(k));
+  return el;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- adaptive difficulty ----------
+   Climb-only: a wrong or timed-out answer never lowers the level, it only resets the streak.
+   Step up after STEP_UP_STREAK correct in a row at the current level, or early on a fast
+   correct answer (under FAST of the time limit) that follows another correct answer. That
+   second condition stops a lucky quick guess on a 3-option question from ratcheting the level up.
+   Levels run 1 (easiest) to 5 (hardest). */
+const STEP_UP_STREAK = 2, FAST = 0.5, PLATEAU_RUN = 4, MAX_LEVEL = 5;
+
+function nextDifficulty(level, log) {
+  const last = log[log.length - 1], prev = log[log.length - 2];
+  if (!last.correct) return level;
+  if (last.ms < last.limitMs * FAST && prev?.correct) return level + 1;
+  let streak = 0;
+  for (let i = log.length - 1; i >= 0 && log[i].lv === level && log[i].correct; i--) streak++;
+  return streak >= STEP_UP_STREAK ? level + 1 : level;
+}
+
+/* Within a session: stuck when the last PLATEAU_RUN questions were all at one level and the
+   session ended still on that level (no climb out of it). */
+function summarise(log, endLevel) {
+  const ceiling = Math.max(...log.map(x => x.lv));
+  const atCeil = log.filter(x => x.lv === ceiling);
+  const ceilAcc = atCeil.filter(x => x.correct).length / atCeil.length;
+  const tail = log.slice(-PLATEAU_RUN);
+  const stuck = tail.length === PLATEAU_RUN && tail.every(x => x.lv === tail[0].lv) && endLevel === tail[0].lv;
+  const verdict = ceiling === MAX_LEVEL && ceilAcc >= 0.75 ? 'top'
+    : stuck ? 'plateau' : 'climbing';
+  return { ceiling, ceilAcc, stuck, verdict };
+}
+
+/* Across sessions: plateau when the last 3 sessions all topped out at the same level below max. */
+const drillHistory = id => store.get('rg.history', []).filter(x => x.id === id);
+const ceilingOf = x => x.ceiling ?? x.peak;
+function crossPlateau(hist) {
+  const last = hist.slice(-3).map(ceilingOf);
+  return last.length === 3 && last.every(c => c === last[0]) && last[0] < MAX_LEVEL ? last[0] : null;
+}
+function startLevel(id) {
+  const hist = drillHistory(id);
+  return hist.length ? Math.max(1, ceilingOf(hist[hist.length - 1]) - 1) : 1;
+}
+
+/* ---------- word banks (word1|word2|S=synonym A=antonym N=neither|tier) ---------- */
+const LINKS = `happy|joyful|S|1 big|large|S|1 begin|start|S|1 quick|fast|S|1 smart|clever|S|1 quiet|silent|S|1
+brave|courageous|S|1 gift|present|S|1 tired|weary|S|1 hot|cold|A|1 early|late|A|1 open|close|A|1 win|lose|A|1
+rich|poor|A|1 shout|whisper|A|1 buy|sell|A|1 empty|full|A|1 sharp|blunt|A|1 chair|river|N|1 apple|cloud|N|1
+teacher|school|N|1 pencil|paper|N|1 dog|kennel|N|1
+abundant|plentiful|S|2 conceal|hide|S|2 frugal|thrifty|S|2 candid|frank|S|2 diligent|industrious|S|2 ponder|consider|S|2
+fragile|delicate|S|2 mend|repair|S|2 lucid|clear|S|2 scarce|plentiful|A|2 conceal|reveal|A|2 frugal|lavish|A|2
+hostile|friendly|A|2 ancient|modern|A|2 verbose|concise|A|2 timid|bold|A|2 harmony|discord|A|2 reluctant|eager|A|2
+expand|contract|A|2 ladder|height|N|2 anchor|harbour|N|2 compose|symphony|N|2 vivid|loud|N|2 novel|library|N|2
+obdurate|stubborn|S|3 laconic|terse|S|3 ephemeral|transient|S|3 pernicious|harmful|S|3 venerate|revere|S|3
+prosaic|mundane|S|3 esoteric|obscure|S|3 capricious|fickle|S|3 insipid|bland|S|3 intrepid|fearless|S|3
+inflammable|flammable|S|3 pusillanimous|cowardly|S|3 ephemeral|enduring|A|3 magnanimous|petty|A|3
+garrulous|taciturn|A|3 venerate|despise|A|3 ameliorate|worsen|A|3 sanguine|pessimistic|A|3 abstruse|lucid|A|3
+mitigate|aggravate|A|3 ardent|apathetic|A|3 prolific|barren|A|3 enervate|energise|A|3 copious|meagre|A|3
+mercurial|metallic|N|3 noisome|noisy|N|3 nefarious|numerous|N|3 lethargic|gallery|N|3`
+  .trim().split(/\s+/).map(x => { const [a, b, t, tier] = x.split('|'); return { a, b, t, tier: +tier }; });
+
+/* a|b|c|answer|distractor,distractor,distractor|tier */
+const ANALOGIES = `HOT|COLD|UP|DOWN|HIGH,ABOVE,SKY|1
+BIRD|NEST|BEE|HIVE|HONEY,FLOWER,WING|1
+PEN|WRITE|KNIFE|CUT|FORK,SHARP,KITCHEN|1
+PUPPY|DOG|KITTEN|CAT|MOUSE,YOUNG,PET|1
+FOOT|SHOE|HAND|GLOVE|FINGER,ARM,RING|1
+DAY|NIGHT|SUMMER|WINTER|SPRING,SUN,HOLIDAY|1
+FISH|SWIM|BIRD|FLY|FEATHER,NEST,SING|1
+EYE|SEE|EAR|HEAR|SOUND,NOSE,LOUD|1
+LIBRARY|BOOKS|GARAGE|CARS|ROAD,DOOR,HOUSE|1
+ONE|FIRST|THREE|THIRD|TRIPLE,THREES,FOURTH|1
+WATER|THIRST|FOOD|HUNGER|EAT,PLATE,COOK|1
+AUTHOR|NOVEL|COMPOSER|SYMPHONY|PIANO,CONDUCTOR,AUDIENCE|2
+THERMOMETER|TEMPERATURE|SCALE|WEIGHT|FISH,HEIGHT,KITCHEN|2
+DROUGHT|RAIN|FAMINE|FOOD|HUNGER,DESERT,WATER|2
+SCULPTOR|CHISEL|PAINTER|BRUSH|CANVAS,GALLERY,COLOUR|2
+CATERPILLAR|BUTTERFLY|TADPOLE|FROG|POND,FISH,EGG|2
+WHISPER|SHOUT|TRICKLE|GUSH|DRIP,STREAM,WET|2
+ARCHIPELAGO|ISLAND|CONSTELLATION|STAR|SKY,GALAXY,PLANET|2
+PILOT|AIRCRAFT|CAPTAIN|SHIP|CREW,PORT,SEA|2
+COWARDICE|BRAVERY|HASTE|PATIENCE|SPEED,RUSH,LATENESS|2
+GRAM|MASS|LITRE|VOLUME|WATER,LENGTH,BOTTLE|2
+CHAPTER|BOOK|ACT|PLAY|SCENE,ACTOR,STAGE|2
+LACONIC|WORDS|FRUGAL|MONEY|TIME,WEALTH,SAVINGS|3
+ENERVATE|ENERGY|DEMORALISE|MORALE|ETHICS,STRENGTH,VIRTUE|3
+INCORRIGIBLE|REFORM|INDELIBLE|ERASE|INK,WRITE,MARK|3
+PRODIGAL|SPEND|GARRULOUS|TALK|LISTEN,SAVE,SILENCE|3
+APIARY|BEES|AVIARY|BIRDS|APES,PLANES,FISH|3
+OSSIFY|BONE|PETRIFY|STONE|FEAR,WOOD,FOSSIL|3
+MYOPIC|FORESIGHT|CALLOUS|SYMPATHY|SKIN,HARDNESS,CRUELTY|3
+CARTOGRAPHER|MAPS|LEXICOGRAPHER|DICTIONARIES|LAWS,LETTERS,PHOTOGRAPHS|3
+BANAL|ORIGINALITY|INSIPID|FLAVOUR|SALT,MEAL,BLANDNESS|3
+FLOE|ICE|DUNE|SAND|DESERT,WIND,HILL|3
+DIRGE|MOURNING|ANTHEM|PATRIOTISM|SONG,FLAG,VICTORY|3`
+  .trim().split('\n').map(l => { const [a, b, c, ans, ds, tier] = l.split('|'); return { a, b, c, ans, ds: ds.split(','), tier: +tier }; });
+
+function drawItem(bank, ctx) {
+  const tier = ctx.level <= 2 ? 1 : ctx.level === 3 ? 2 : 3;
+  const fresh = bank.filter(x => !ctx.used.has(x));
+  const pool = fresh.filter(x => x.tier === tier);
+  const it = pick(pool.length ? pool : fresh.length ? fresh : bank);
+  ctx.used.add(it);
+  return it;
+}
+
+/* ---------- drills ---------- */
+const windowDrill = {
+  id: 'window', area: 'num', name: 'Max Window', count: 12, timeNote: '20–28 s each',
+  desc: 'Move the frame over the block of numbers with the highest total.',
+  skills: 'Mental addition, visual scanning, working memory',
+  howto: ['A grid of numbers appears with a highlighted frame.',
+    'Click a cell, or use the arrow keys, to move the frame. It anchors at the cell you click and stays inside the grid.',
+    'Press Submit (or Enter) when the frame covers the highest possible total. Ties count as correct.',
+    'From level 4 the frame is 3×3 and negative numbers appear.'],
+  limit: lv => [0, 20, 22, 24, 26, 28][lv],
+  render(q, ctx) {
+    const lv = ctx.level, n = [0, 4, 5, 5, 6, 6][lv];
+    const [fh, fw] = [[0, 0], [2, 2], [2, 2], [2, 3], [3, 3], [3, 3]][lv];
+    const lo = lv >= 4 ? -9 : 1;
+    const g = Array.from({ length: n }, () => Array.from({ length: n }, () => rnd(lo, 9)));
+    const sumAt = (r, c) => { let t = 0; for (let i = 0; i < fh; i++) for (let j = 0; j < fw; j++) t += g[r + i][c + j]; return t; };
+    let best = -Infinity;
+    for (let r = 0; r <= n - fh; r++) for (let c = 0; c <= n - fw; c++) best = Math.max(best, sumAt(r, c));
+    let pos = { r: rnd(0, n - fh), c: rnd(0, n - fw) };
+    const cells = [];
+    const grid = h('div', { class: 'grid', style: `--n:${n}` });
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+      const b = h('button', { class: 'cell' + (g[r][c] < 0 ? ' neg' : ''), onclick: () => { pos = { r: Math.min(r, n - fh), c: Math.min(c, n - fw) }; paint(); } },
+        String(g[r][c]).replace('-', '−'));
+      cells.push(b); grid.append(b);
+    }
+    const paint = () => cells.forEach((b, k) => {
+      const r = Math.floor(k / n), c = k % n;
+      b.classList.toggle('in', r >= pos.r && r < pos.r + fh && c >= pos.c && c < pos.c + fw);
+    });
+    const submit = () => { const got = sumAt(pos.r, pos.c); ctx.answer(got === best, got === best ? `Total ${best}` : `Your frame: ${got} · best: ${best}`); };
+    q.append(h('p', { class: 'prompt' }, `Find the ${fh}×${fw} block with the highest total`), grid,
+      h('button', { class: 'btn', onclick: submit }, 'Submit'));
+    paint();
+    ctx.onKey(e => {
+      const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
+      if (mv) { pos = { r: clamp(pos.r + mv[0], 0, n - fh), c: clamp(pos.c + mv[1], 0, n - fw) }; paint(); return true; }
+      if (e.key === 'Enter') { submit(); return true; }
+    });
+  },
+};
+
+const changeDrill = {
+  id: 'change', area: 'num', name: 'Exact Change', count: 12, timeNote: '~15 s each',
+  desc: 'Numbers flash up one at a time. Collect only the ones that add up exactly to the target.',
+  skills: 'Running totals, processing speed, memory span',
+  howto: ['A target number is shown at the top.',
+    'Numbers appear one by one, each for a moment. Press Space (or click the number) to collect the one on screen.',
+    'The numbers you collect must add up to exactly the target. Press Enter (or Finish) once you have it, or let the sequence run out.',
+    'From level 3 your running total is hidden, so keep it in your head.'],
+  limit: () => 0,
+  render(q, ctx) {
+    const lv = ctx.level;
+    const k = [0, 2, 2, 3, 3, 4][lv], len = [0, 7, 8, 9, 10, 11][lv];
+    const dur = [0, 2.0, 1.8, 1.6, 1.4, 1.2][lv] * ctx.scale * 1000;
+    const max = lv >= 3 ? 15 : 9, showTotal = lv <= 2;
+    const parts = Array.from({ length: k }, () => rnd(1, max));
+    const target = parts.reduce((a, b) => a + b, 0);
+    const seq = shuffle([...parts, ...Array.from({ length: len - k }, () => rnd(1, max))]);
+    let idx = -1, total = 0, tid = null;
+    const taken = [], takenIdx = new Set();
+    const card = h('button', { class: 'flash', onclick: () => collect() });
+    const fill = h('i'), bar = h('div', { class: 'mini' }, fill);
+    const status = h('p', { class: 'status' });
+    const upd = () => { status.textContent = `Collected ${taken.length}` + (showTotal ? ` · total ${total}` : ' · total hidden'); };
+    function step() {
+      idx++;
+      if (idx >= seq.length) return finish();
+      card.textContent = seq[idx]; card.classList.remove('got');
+      fill.style.transition = 'none'; fill.style.transform = 'scaleX(1)'; void fill.offsetWidth;
+      fill.style.transition = `transform ${dur}ms linear`; fill.style.transform = 'scaleX(0)';
+      tid = setTimeout(step, dur);
+    }
+    function collect() {
+      if (idx < 0 || idx >= seq.length || takenIdx.has(idx)) return;
+      takenIdx.add(idx); taken.push(seq[idx]); total += seq[idx]; card.classList.add('got'); upd();
+    }
+    function finish() {
+      clearTimeout(tid);
+      const ok = total === target;
+      ctx.answer(ok, ok ? `${taken.join(' + ')} = ${target}` : `You collected ${taken.join(' + ') || 'nothing'} = ${total}; target ${target}`);
+    }
+    ctx.onCleanup(() => clearTimeout(tid));
+    q.append(h('p', { class: 'prompt' }, 'Target', h('strong', { class: 'target' }, target)), card, bar, status,
+      h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: collect }, 'Collect (Space)'), h('button', { class: 'btn ghost', onclick: finish }, 'Finish (Enter)')));
+    upd(); step();
+    ctx.onKey(e => {
+      if (e.key === ' ') { collect(); return true; }
+      if (e.key === 'Enter') { finish(); return true; }
+    });
+    return { limitMs: seq.length * dur + 1000 };
+  },
+};
+
+const linksDrill = {
+  id: 'links', area: 'verb', name: 'Word Links', count: 15, timeNote: '6–10 s each',
+  desc: 'Decide whether two words are synonyms, antonyms, or neither.',
+  skills: 'Vocabulary, fast verbal judgement',
+  howto: ['A pair of words appears.',
+    'Choose Synonym (← or 1), Neither (↓ or 2) or Antonym (→ or 3).',
+    'Watch for look-alike traps at higher levels: words that look related but aren\'t.'],
+  limit: lv => [0, 10, 9, 8, 7, 6][lv],
+  render(q, ctx) {
+    const it = drawItem(LINKS, ctx);
+    const names = { S: 'synonyms', A: 'antonyms', N: 'neither' };
+    const choose = c => ctx.answer(c === it.t, `${it.a} / ${it.b}: ${names[it.t]}`);
+    q.append(h('p', { class: 'prompt' }, 'How are these words related?'),
+      h('div', { class: 'pair' }, h('span', {}, it.a), h('span', { class: 'dash' }, '·'), h('span', {}, it.b)),
+      h('div', { class: 'btns' },
+        h('button', { class: 'btn ghost', onclick: () => choose('S') }, '← Synonym'),
+        h('button', { class: 'btn ghost', onclick: () => choose('N') }, '↓ Neither'),
+        h('button', { class: 'btn ghost', onclick: () => choose('A') }, 'Antonym →')));
+    ctx.onKey(e => {
+      const m = { ArrowLeft: 'S', ArrowDown: 'N', ArrowRight: 'A', 1: 'S', 2: 'N', 3: 'A' }[e.key];
+      if (m) { choose(m); return true; }
+    });
+  },
+};
+
+const analogyDrill = {
+  id: 'analogy', area: 'verb', name: 'Analogies', count: 15, timeNote: '11–15 s each',
+  desc: 'Pick the word that completes the comparison.',
+  skills: 'Verbal reasoning, spotting relationships, vocabulary',
+  howto: ['You\'ll see "A is to B as C is to ___".',
+    'Work out how A relates to B, then apply the same relationship to C.',
+    'Click an option or press 1–4.'],
+  limit: lv => [0, 15, 14, 13, 12, 11][lv],
+  render(q, ctx) {
+    const it = drawItem(ANALOGIES, ctx);
+    const opts = shuffle([it.ans, ...it.ds]);
+    const choose = w => ctx.answer(w === it.ans, `${it.a} : ${it.b} = ${it.c} : ${it.ans}`);
+    q.append(h('p', { class: 'analogy' }, h('b', {}, it.a), ' is to ', h('b', {}, it.b), ' as ', h('b', {}, it.c), ' is to ____'),
+      h('div', { class: 'opts' }, opts.map((w, i) => h('button', { class: 'btn ghost', onclick: () => choose(w) }, `${i + 1}  ${w}`))));
+    ctx.onKey(e => { const i = +e.key - 1; if (i >= 0 && i < 4) { choose(opts[i]); return true; } });
+  },
+};
+
+/* pipes: bit masks N=1 E=2 S=4 W=8 */
+const DIRS = [[-1, 0, 1], [0, 1, 2], [1, 0, 4], [0, -1, 8]];
+const opp = b => (b <= 2 ? b << 2 : b >> 2);
+const rotCW = (m, k = 1) => { for (let i = 0; i < mod(k, 4); i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
+
+function genPipes(n) {
+  const r0 = rnd(0, n - 1), r1 = rnd(0, n - 1);
+  const seen = Array.from({ length: n }, () => Array(n).fill(false));
+  const path = [];
+  (function dfs(r, c) {
+    seen[r][c] = true; path.push([r, c]);
+    if (r === r1 && c === n - 1) return true;
+    for (const [dr, dc] of shuffle(DIRS.slice())) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < n && nc >= 0 && nc < n && !seen[nr][nc] && dfs(nr, nc)) return true;
+    }
+    path.pop(); return false;
+  })(r0, 0);
+  const mask = Array(n * n).fill(0);
+  path.forEach(([r, c], k) => {
+    let m = 0;
+    if (k === 0) m |= 8;
+    if (k === path.length - 1) m |= 2;
+    for (const nb of [path[k - 1], path[k + 1]]) if (nb) {
+      const dr = nb[0] - r, dc = nb[1] - c;
+      m |= dr === -1 ? 1 : dc === 1 ? 2 : dr === 1 ? 4 : 8;
+    }
+    mask[r * n + c] = m;
+  });
+  for (let i = 0; i < mask.length; i++) if (!mask[i]) mask[i] = pick([5, 10, 3, 6, 12, 9]);
+  return { mask, r0, r1, pathIdx: path.map(([r, c]) => r * n + c) };
+}
+
+function flowFrom(cur, n, r0) {
+  const reached = new Set(), start = r0 * n;
+  if (!(cur[start] & 8)) return reached;
+  const stack = [start]; reached.add(start);
+  while (stack.length) {
+    const i = stack.pop(), r = Math.floor(i / n), c = i % n;
+    for (const [dr, dc, b] of DIRS) {
+      if (!(cur[i] & b)) continue;
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= n || nc < 0 || nc >= n) continue;
+      const j = nr * n + nc;
+      if ((cur[j] & opp(b)) && !reached.has(j)) { reached.add(j); stack.push(j); }
+    }
+  }
+  return reached;
+}
+
+const flowDrill = {
+  id: 'flow', area: 'logi', name: 'Flow Link', count: 10, timeNote: '30–50 s each',
+  desc: 'Rotate pipe tiles to connect the blue inlet on the left to the outlet on the right.',
+  skills: 'Spatial reasoning, planning, visual scanning',
+  howto: ['Click a tile to rotate it 90° clockwise.',
+    'Tiles connected to the inlet turn blue, so you can see how far the flow reaches.',
+    'The question ends as soon as the flow reaches the outlet. Grids get bigger as the level rises.'],
+  limit: lv => [0, 30, 30, 40, 40, 50][lv],
+  render(q, ctx) {
+    const n = [0, 4, 4, 5, 5, 6][ctx.level];
+    const { mask, r0, r1, pathIdx } = genPipes(n);
+    const turns = mask.map(() => rnd(0, 3));
+    const cur = () => mask.map((m, i) => rotCW(m, turns[i]));
+    const isSolved = () => { const c = cur(), end = r1 * n + n - 1; return flowFrom(c, n, r0).has(end) && (c[end] & 2); };
+    while (isSolved()) turns[pick(pathIdx)]++;
+    let locked = false;
+    const tiles = [];
+    const board = h('div', { class: 'pipes', style: `--n:${n}` });
+    const sink = h('div', { class: 'port sink' }, h('i'));
+    for (let r = 0; r < n; r++) {
+      board.append(r === r0 ? h('div', { class: 'port src' }, h('i')) : h('div'));
+      for (let c = 0; c < n; c++) {
+        const i = r * n + c, m = mask[i];
+        const svg = s('svg', { viewBox: '0 0 100 100' },
+          [[1, 50, 0], [2, 100, 50], [4, 50, 100], [8, 0, 50]].filter(([b]) => m & b)
+            .map(([, x, y]) => s('line', { x1: 50, y1: 50, x2: x, y2: y, stroke: 'currentColor', 'stroke-width': 22 })),
+          s('circle', { cx: 50, cy: 50, r: 11, fill: 'currentColor' }));
+        const t = h('button', { class: 'tile', 'aria-label': `tile row ${r + 1} column ${c + 1}`, onclick: () => {
+          if (locked) return;
+          turns[i]++; paint();
+          if (isSolved()) { locked = true; const id = setTimeout(() => ctx.answer(true, 'Connected'), 350); ctx.onCleanup(() => clearTimeout(id)); }
+        } }, svg);
+        tiles.push(t); board.append(t);
+      }
+      board.append(r === r1 ? sink : h('div'));
+    }
+    function paint() {
+      const reached = flowFrom(cur(), n, r0);
+      tiles.forEach((t, i) => { t.classList.toggle('wet', reached.has(i)); t.firstChild.style.transform = `rotate(${turns[i] * 90}deg)`; });
+      sink.classList.toggle('wet', !!isSolved());
+    }
+    q.append(h('p', { class: 'prompt' }, 'Connect the inlet to the outlet'), board);
+    paint();
+  },
+};
+
+const SHAPES = ['circle', 'square', 'triangle', 'diamond'];
+function symbol(shape, fill) {
+  const f = fill === 'solid' ? 'currentColor' : fill === 'hollow' ? 'var(--surface)' : 'url(#hatch)';
+  const a = { style: `fill:${f}`, stroke: 'currentColor', 'stroke-width': 2.5, 'stroke-linejoin': 'round' };
+  if (shape === 'circle') return s('circle', { r: 15, ...a });
+  if (shape === 'square') return s('rect', { x: -13, y: -13, width: 26, height: 26, ...a });
+  if (shape === 'triangle') return s('polygon', { points: '0,-16 15,12 -15,12', ...a });
+  return s('polygon', { points: '0,-17 16,0 0,17 -16,0', ...a });
+}
+
+const ringDrill = {
+  id: 'ring', area: 'logi', name: 'Ring Match', count: 10, timeNote: '25–35 s each',
+  desc: 'Rotate the inner ring until every symbol shares exactly one feature with its outer neighbour.',
+  skills: 'Logical rules, mental rotation, systematic checking',
+  howto: ['Each symbol has a shape and a shading.',
+    'Rotate the inner ring (← → keys or the buttons) so every inner symbol matches the outer symbol beside it in shape OR shading, but not both.',
+    'Exactly one position works. Press Submit (or Enter) when you find it.',
+    'Tip: find one outer symbol and check only the inner symbols that could sit next to it, rather than trying every position.'],
+  limit: lv => [0, 25, 25, 30, 30, 35][lv],
+  render(q, ctx) {
+    const lv = ctx.level, N = [0, 5, 5, 6, 7, 8][lv];
+    const SH = lv <= 2 ? SHAPES.slice(0, 3) : SHAPES;
+    const FI = lv <= 3 ? ['solid', 'hollow'] : ['solid', 'hollow', 'striped'];
+    const one = (a, b) => (a.shape === b.shape) !== (a.fill === b.fill);
+    let outer, inner, sol;
+    // inner[j] sits at position mod(j + turns, N); valid when every position pairs on exactly one feature
+    const valid = t => outer.every((o, i) => one(o, inner[mod(i - t, N)]));
+    for (let tries = 0; tries < 500; tries++) {
+      outer = Array.from({ length: N }, () => ({ shape: pick(SH), fill: pick(FI) }));
+      sol = rnd(0, N - 1); inner = Array(N);
+      outer.forEach((o, i) => {
+        inner[mod(i - sol, N)] = Math.random() < 0.5
+          ? { shape: o.shape, fill: pick(FI.filter(f => f !== o.fill)) }
+          : { shape: pick(SH.filter(x => x !== o.shape)), fill: o.fill };
+      });
+      if ([...Array(N).keys()].filter(valid).length === 1) break;
+    }
+    let turns = sol + rnd(1, N - 1);
+    const step = 360 / N, R1 = 112, R2 = 62;
+    const at = (k, r) => [Math.sin(k * step * Math.PI / 180) * r, -Math.cos(k * step * Math.PI / 180) * r];
+    const ups = [];
+    const innerG = s('g', { class: 'inner' }, inner.map((sym, j) => {
+      const [x, y] = at(j, R2);
+      const g = s('g', { class: 'up' }, symbol(sym.shape, sym.fill));
+      g.dataset.x = x; g.dataset.y = y; ups.push(g); return g;
+    }));
+    const svg = s('svg', { class: 'ring', viewBox: '-150 -150 300 300', role: 'img', 'aria-label': 'Two concentric rings of symbols' },
+      s('defs', {}, s('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' },
+        s('rect', { width: 6, height: 6, style: 'fill:var(--surface)' }), s('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'currentColor', 'stroke-width': 3 }))),
+      s('circle', { r: R1, fill: 'none', style: 'stroke:var(--line)', 'stroke-width': 1.5 }),
+      s('circle', { r: R2, fill: 'none', style: 'stroke:var(--line)', 'stroke-width': 1.5 }),
+      outer.map((_, i) => { const [x1, y1] = at(i, R2 + 20), [x2, y2] = at(i, R1 - 20); return s('line', { x1, y1, x2, y2, style: 'stroke:var(--line)', 'stroke-width': 2 }); }),
+      outer.map((o, i) => { const [x, y] = at(i, R1); return s('g', { transform: `translate(${x},${y})` }, symbol(o.shape, o.fill)); }),
+      innerG);
+    const apply = () => {
+      const G = turns * step;
+      innerG.style.transform = `rotate(${G}deg)`;
+      ups.forEach(g => { g.style.transform = `translate(${g.dataset.x}px,${g.dataset.y}px) rotate(${-G}deg)`; });
+    };
+    const spin = d => { turns += d; apply(); };
+    const submit = () => ctx.answer(valid(turns), valid(turns) ? 'Every pair shares exactly one feature' : 'Not this position: some pairs shared both features or neither');
+    q.append(h('p', { class: 'rule' }, 'Each inner symbol must match its outer neighbour in shape or shading, not both.'), svg,
+      h('div', { class: 'btns' },
+        h('button', { class: 'btn ghost', onclick: () => spin(-1), 'aria-label': 'Rotate anticlockwise' }, '⟲ Rotate'),
+        h('button', { class: 'btn', onclick: submit }, 'Submit'),
+        h('button', { class: 'btn ghost', onclick: () => spin(1), 'aria-label': 'Rotate clockwise' }, 'Rotate ⟳')));
+    apply();
+    ctx.onKey(e => {
+      if (e.key === 'ArrowLeft') { spin(-1); return true; }
+      if (e.key === 'ArrowRight') { spin(1); return true; }
+      if (e.key === 'Enter') { submit(); return true; }
+    });
+  },
+};
+
+const DRILLS = [windowDrill, changeDrill, linksDrill, analogyDrill, flowDrill, ringDrill];
+const AREAS = { num: ['Numerical reasoning', 'var(--num)'], verb: ['Verbal reasoning', 'var(--verb)'], logi: ['Logical reasoning', 'var(--logi)'] };
+
+/* ---------- runner ---------- */
+let S = null;
+const setBar = f => { $('#bar').style.transform = `scaleX(${f})`; };
+const show = v => { $('#home-view').hidden = v !== 'home'; $('#play-view').hidden = v !== 'play'; };
+function runCleanups() { if (!S) return; const c = S.cleanups; S.cleanups = []; c.forEach(fn => fn()); }
+
+function startDrill(d) {
+  const start = startLevel(d.id);
+  S = { d, level: start, start, i: 0, log: [], scale: $('#relaxed').checked ? 2 : 1, used: new Set(), key: null, cleanups: [] };
+  show('play');
+  $('#ph-title').textContent = d.name;
+  $('#ph-prog').textContent = `${d.count} questions · starting at level ${start}`;
+  setBar(1);
+  const q = $('#q'); q.innerHTML = '';
+  const go = h('button', { class: 'btn', onclick: nextQ }, 'Start');
+  q.append(h('div', { class: 'intro' }, h('p', { class: 'lead' }, d.desc), h('ol', {}, d.howto.map(t => h('li', {}, t))),
+    h('p', { class: 'skills' }, 'Trains: ' + d.skills),
+    h('p', { class: 'skills' }, start > 1
+      ? `You start at level ${start}, one below where your last session peaked. Wrong answers never drop your level.`
+      : 'You start at level 1. Two correct in a row, or one fast correct answer, moves you up. Wrong answers never drop your level.'),
+    go));
+  go.focus();
+}
+
+function nextQ() {
+  if (!S) return;
+  runCleanups();
+  if (S.i >= S.d.count) return finish();
+  const sess = S, d = S.d, lv = S.level, q = $('#q');
+  q.innerHTML = '';
+  $('#ph-prog').textContent = `Question ${S.i + 1} of ${d.count} · level ${lv}`;
+  let done = false;
+  const t0 = performance.now();
+  const ctx = {
+    level: lv, scale: S.scale, used: S.used,
+    onKey: fn => { S.key = fn; },
+    onCleanup: fn => { S.cleanups.push(fn); },
+    answer(correct, note = '', timedOut = false) {
+      if (done || S !== sess) return;
+      done = true; S.key = null; runCleanups();
+      const ms = performance.now() - t0;
+      S.log.push({ lv, correct, ms, limitMs, timedOut });
+      S.level = clamp(nextDifficulty(lv, S.log), 1, MAX_LEVEL);
+      const up = S.level > lv && S.i + 1 < sess.d.count;
+      q.append(h('div', { class: 'fb ' + (correct ? 'ok' : 'no') }, timedOut ? 'Out of time' : correct ? 'Correct' : 'Incorrect',
+        note ? h('small', {}, note) : null, up ? h('small', { class: 'up-note' }, `Level up → ${S.level}`) : null));
+      S.i++;
+      setTimeout(() => { if (S === sess) nextQ(); }, correct ? 800 : 1500);
+    },
+  };
+  const out = d.render(q, ctx) || {};
+  const limitMs = out.limitMs ?? d.limit(lv) * 1000 * S.scale;
+  const timer = setInterval(() => {
+    const left = 1 - (performance.now() - t0) / limitMs;
+    setBar(Math.max(0, left));
+    if (left <= 0) ctx.answer(false, '', true);
+  }, 50);
+  S.cleanups.push(() => clearInterval(timer));
+}
+
+function finish() {
+  const { d, log, scale, start } = S;
+  const right = log.filter(x => x.correct).length;
+  const avgMs = log.reduce((a, x) => a + x.ms, 0) / log.length;
+  const sum = summarise(log, S.level);
+  const hist = store.get('rg.history', []);
+  hist.push({ id: d.id, t: Date.now(), right, n: log.length, avgMs, start, ceiling: sum.ceiling, stuck: sum.stuck, relaxed: scale > 1 });
+  store.set('rg.history', hist.slice(-300));
+  const longPlateau = crossPlateau(hist.filter(x => x.id === d.id));
+  const pct = Math.round(sum.ceilAcc * 100);
+  const verdict = {
+    top: [`Topped out: level ${MAX_LEVEL} at ${pct}% accuracy.`, 'This is the hardest setting. Next, try it without relaxed timing, or aim for faster answers.'],
+    plateau: [`Plateau at level ${sum.ceiling}.`, `Your last ${PLATEAU_RUN} questions stayed at this level without moving up (${pct}% correct here). Re-read the strategy tip, then slow down and aim for 2 correct in a row.`],
+    climbing: [`Still climbing: reached level ${sum.ceiling}.`, 'You were still moving up when the session ended. Go again to push higher.'],
+  }[sum.verdict];
+  S.key = null;
+  $('#ph-prog').textContent = 'Results';
+  setBar(0);
+  const q = $('#q'); q.innerHTML = '';
+  const again = h('button', { class: 'btn', onclick: () => startDrill(d) }, 'Go again');
+  q.append(
+    h('div', { class: 'verdict ' + sum.verdict }, h('b', {}, verdict[0]), h('span', {}, verdict[1]),
+      longPlateau ? h('span', { class: 'warn' }, `Your last 3 sessions all peaked at level ${longPlateau}. That's a real plateau: try relaxed timing to work on accuracy first, then switch back.`) : null),
+    h('div', { class: 'stats' },
+      h('div', { class: 'stat' }, h('b', {}, `${start} → ${sum.ceiling}`), h('span', {}, 'start → highest level')),
+      h('div', { class: 'stat' }, h('b', {}, `${right}/${log.length}`), h('span', {}, 'correct')),
+      h('div', { class: 'stat' }, h('b', {}, `${(avgMs / 1000).toFixed(1)} s`), h('span', {}, 'average per question'))),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, '#'), h('th', {}, 'Level'), h('th', {}, 'Result'), h('th', {}, 'Time'))),
+      h('tbody', {}, log.map((x, i) => h('tr', {}, h('td', {}, i + 1), h('td', {}, x.lv),
+        h('td', { class: x.correct ? 'ok-t' : 'no-t' }, x.correct ? 'Correct' : x.timedOut ? 'Timed out' : 'Wrong'),
+        h('td', {}, `${(x.ms / 1000).toFixed(1)} s`))))),
+    h('div', { class: 'btns' }, again, h('button', { class: 'btn ghost', onclick: goHome }, 'All drills')));
+  again.focus();
+}
+
+function goHome() { runCleanups(); S = null; renderHome(); show('home'); }
+
+function renderHome() {
+  const hist = store.get('rg.history', []);
+  const root = $('#cards'); root.innerHTML = '';
+  for (const [area, [label, color]] of Object.entries(AREAS)) {
+    root.append(h('div', { class: 'area' }, h('span', { class: 'swatch', style: `background:${color}` }), label));
+    root.append(h('div', { class: 'cards' }, DRILLS.filter(d => d.area === area).map(d => {
+      const mine = hist.filter(x => x.id === d.id);
+      const stuckAt = crossPlateau(mine);
+      const trail = mine.slice(-6).map(ceilingOf);
+      return h('article', { class: 'card' },
+        h('h3', {}, d.name),
+        h('div', { class: 'meta' }, h('span', {}, `${d.count} questions`), h('span', {}, d.timeNote)),
+        h('p', {}, d.desc), h('p', { class: 'skills' }, d.skills),
+        trail.length ? h('div', { class: 'trail', title: 'Highest level reached in each recent session' },
+          h('span', {}, 'Levels'), trail.map(c => h('i', { style: `--h:${c / MAX_LEVEL}` }, c)),
+          stuckAt ? h('em', {}, `Plateau at ${stuckAt}`) : null) : null,
+        h('div', { class: 'row' },
+          h('span', { class: 'best' }, mine.length ? `${mine.length} session${mine.length > 1 ? 's' : ''} · next starts at level ${startLevel(d.id)}` : 'Not tried yet'),
+          h('button', { class: 'btn', onclick: () => startDrill(d) }, 'Practise')));
+    })));
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (!S || !S.key || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (S.key(e)) e.preventDefault();
+});
+$('#quit').addEventListener('click', goHome);
+try { $('#relaxed').checked = store.get('rg.relaxed', false); } catch {}
+$('#relaxed').addEventListener('change', e => store.set('rg.relaxed', e.target.checked));
+renderHome();
+</script>
+</body>
+</html>
